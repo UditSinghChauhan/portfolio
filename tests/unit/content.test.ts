@@ -25,6 +25,10 @@ describe('projects', () => {
     ])
   })
 
+  it('keeps the featured list within the six preview rules in globals.css', () => {
+    expect(featuredProjects.length).toBeLessThanOrEqual(6)
+  })
+
   it('has unique slugs', () => {
     const slugs = allProjects.map((p) => p.slug)
     expect(new Set(slugs).size).toBe(slugs.length)

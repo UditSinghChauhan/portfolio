@@ -25,6 +25,21 @@ export const layoutRoles: Record<string, string> = {
   'footer a': 'ink',
   '[data-mark="Found & fixed"]': 'accent',
   '[data-mark="Proposed & built"]': 'ink-2',
+  // Home hero hierarchy (DESIGN.md): name and positioning in ink, proof in ink-2, availability in ink-3.
+  '[data-hero-body] > p:nth-of-type(1)': 'ink',
+  '[data-hero-body] > p:nth-of-type(2)': 'ink-2',
+  '[data-hero-body] > p:nth-of-type(2) a': 'ink-2',
+  '[data-hero-body] > p:nth-of-type(3) span': 'ink-3',
+  'a[href^="mailto:"]': 'ink-2',
+  '.btn-primary': 'on-accent',
+  '.btn-secondary': 'ink',
+  // Home work index, ledger and Now
+  '[data-row] h3': 'ink',
+  '[data-row] p:nth-of-type(1)': 'ink-2',
+  '[data-row] p:nth-of-type(2)': 'ink-3',
+  '[data-preview] figcaption': 'ink-3',
+  '[aria-labelledby="oss-title"] time': 'ink-3',
+  '[aria-labelledby="now-title"] li': 'ink',
 }
 
 /** The seven allowed accent uses that can appear in the layout. */
@@ -32,6 +47,7 @@ export const accentAllowed = [
   'nav a[aria-current="page"]', // current-item underline
   'header svg rect', // monogram dot
   '[data-mark="Found & fixed"]', // the only accent mark in the ledger
+  '.btn-primary', // primary button fill
   '.link-quiet:hover', // link underline on hover
   ':focus-visible', // focus ring (outline is not inspected here, kept for completeness)
 ]
