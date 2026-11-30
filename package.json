@@ -1,0 +1,51 @@
+{
+  "name": "portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1 <27",
+    "pnpm": ">=12.23.0"
+  },
+  "scripts": {
+    "content": "velite build --clean",
+    "dev": "pnpm content && next dev",
+    "dev:content": "velite dev",
+    "build": "pnpm content && next build",
+    "start": "next start",
+    "typecheck": "pnpm content && tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm content && vitest run",
+    "e2e": "playwright test",
+    "lhci": "lhci autorun",
+    "analyze": "next analyze --output",
+    "oss:refresh": "python3 -I scripts/oss-refresh.py > content/oss.json"
+  },
+  "dependencies": {
+    "@vercel/analytics": "2.0.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "schema-dts": "2.1.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5",
+    "velite": "0.4.0",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

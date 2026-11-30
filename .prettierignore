@@ -1,0 +1,14 @@
+.next/
+.velite/
+node_modules/
+pnpm-lock.yaml
+playwright-report/
+test-results/
+.lighthouseci/
+content/oss.json
+# Written and re-added by `next dev`
+AGENTS.md
+# Local-only documents (excluded from git); never reformat them
+DESIGN.md
+*brief*.md
+.playwright-mcp/
