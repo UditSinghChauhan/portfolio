@@ -1,13 +1,15 @@
-import { site } from '@/lib/content'
+import { Hero } from '@/components/home/hero'
+import { Now } from '@/components/home/now'
+import { OssLedger } from '@/components/home/oss-ledger'
+import { WorkIndex } from '@/components/home/work-index'
 
-// Phase 2 skeleton. The hero, work index, OSS ledger and Now section arrive in Phase 3.
 export default function HomePage() {
   return (
-    <section aria-labelledby="home-title" className="py-12 md:py-16">
-      <h1 id="home-title" className="text-display font-semibold">
-        {site.name}
-      </h1>
-      <p className="mt-6 max-w-[24em] text-statement">{site.positioning}</p>
-    </section>
+    <>
+      <Hero />
+      <WorkIndex />
+      <OssLedger />
+      <Now />
+    </>
   )
 }

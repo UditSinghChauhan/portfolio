@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { closesNote, OssStatus } from '@/components/oss-status'
 import { PageHeading } from '@/components/page-heading'
 import { displayTitle, ossCheckedAt, ossEntries, type OssEntry } from '@/lib/content'
+import { formatMonth } from '@/lib/format'
 
 export const metadata: Metadata = {
   title: 'Open source',
@@ -9,8 +10,6 @@ export const metadata: Metadata = {
     'Pull requests, issues and a security advisory in Twenty, Corsair, TraceRoot and nao.',
   alternates: { canonical: '/oss' },
 }
-
-const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 function reference(e: OssEntry) {
   if (e.kind === 'advisory') return e.ghsa
@@ -40,8 +39,7 @@ export default function OssPage() {
           return (
             <li key={e.id} id={anchorFor(e)} className="border-b border-rule py-4">
               <p className="text-small text-ink-3">
-                <time dateTime={e.date}>{month.format(new Date(e.date))}</time>, {e.project}{' '}
-                {reference(e)}
+                <time dateTime={e.date}>{formatMonth(e.date)}</time>, {e.project} {reference(e)}
               </p>
               <p className="mt-1">
                 <a href={e.url} className="-my-2.5 inline-block py-2.5 link-quiet">

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* `dark:` follows the site theme (data-theme), not only the system setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * Design tokens (DESIGN.md, Phase 1, locked): pairing A (Schibsted Grotesk) + cobalt.
  * Colour roles resolve per theme; components use the role names, never raw values.
@@ -112,6 +115,90 @@
   pre {
     font-family: var(--font-mono);
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+}
+
+/* Section rhythm: always larger than any gap inside a section (DESIGN.md) */
+@utility section-gap {
+  margin-top: clamp(96px, 6vw + 64px, 160px);
+}
+
+/* Buttons: one primary style, flat, 44 px tall, scale on press */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 24px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+@utility btn-primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--color-accent) 88%, var(--color-ink));
+    }
+  }
+}
+@utility btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--color-surface) 80%, var(--color-ink-3));
+    }
+  }
+}
+
+/* Images on paper: a hairline so screenshots and photos hold their edge (DESIGN.md) */
+@utility image-edge {
+  outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  outline-offset: -1px;
+}
+
+/*
+ * Work index preview (desktop): pure CSS, no JavaScript. Hovering or focusing row N shows preview N; with
+ * nothing hovered, the first preview shows. Rules exist for six rows; a unit test keeps the featured list
+ * within that.
+ */
+.work-index [data-preview] {
+  opacity: 0;
+  transition: opacity var(--duration-ui) var(--ease-out);
+}
+.work-index:not(:has([data-row]:hover, [data-row]:focus-visible)) [data-preview='0'],
+.work-index:has([data-row='0']:hover, [data-row='0']:focus-visible) [data-preview='0'],
+.work-index:has([data-row='1']:hover, [data-row='1']:focus-visible) [data-preview='1'],
+.work-index:has([data-row='2']:hover, [data-row='2']:focus-visible) [data-preview='2'],
+.work-index:has([data-row='3']:hover, [data-row='3']:focus-visible) [data-preview='3'],
+.work-index:has([data-row='4']:hover, [data-row='4']:focus-visible) [data-preview='4'],
+.work-index:has([data-row='5']:hover, [data-row='5']:focus-visible) [data-preview='5'] {
+  opacity: 1;
 }
 
 /* Frame: 1200 px measure, equal gutters 16 -> 48 px */
