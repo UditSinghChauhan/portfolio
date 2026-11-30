@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+
+jobs:
+  checks:
+    name: Typecheck, lint, format, unit tests, build, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+      - run: npm install -g corepack@latest && corepack enable
+      - name: pnpm store cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - name: Start the production server for link checking
+        run: |
+          pnpm start -p 3000 > /tmp/next.log 2>&1 &
+          npx --yes wait-on@8 http://localhost:3000 --timeout 60000
+      - name: Links (lychee)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Each route's links are extracted from the live page; internal links are checked against the build.
+          # LinkedIn and X refuse automated clients, so they are excluded rather than allowed to fail CI.
+          args: >-
+            --no-progress --include-fragments --max-concurrency 4
+            --accept '200..=299,429'
+            --exclude 'linkedin\.com' --exclude '(^|\.)x\.com'
+            http://localhost:3000/ http://localhost:3000/work http://localhost:3000/oss
+            http://localhost:3000/about http://localhost:3000/resume http://localhost:3000/colophon
+            http://localhost:3000/work/marketlab http://localhost:3000/work/scout
+            http://localhost:3000/work/careerradar http://localhost:3000/work/bridge
+            http://localhost:3000/work/nexus http://localhost:3000/work/devagent
+          fail: true
+      - name: Bundle analysis (Turbopack)
+        run: pnpm analyze
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            playwright-report/
+            .next/diagnostics/analyze/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next/
+            !.next/cache/
+          include-hidden-files: true
+          retention-days: 1
+
+  lighthouse:
+    name: Lighthouse (median of 3, mobile)
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+      - run: npm install -g corepack@latest && corepack enable
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+      - run: pnpm lhci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          retention-days: 14
