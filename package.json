@@ -19,7 +19,7 @@
     "format:check": "prettier --check .",
     "test": "pnpm content && vitest run",
     "e2e": "playwright test",
-    "lhci": "lhci autorun",
+    "lhci": "bash scripts/lhci.sh",
     "analyze": "next analyze --output",
     "oss:refresh": "python3 -I scripts/oss-refresh.py > content/oss.json"
   },

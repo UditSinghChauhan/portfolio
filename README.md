@@ -27,7 +27,7 @@ pnpm start        # serve the production build
 | `pnpm lint` / `pnpm format:check` | ESLint / Prettier                                                |
 | `pnpm test`                       | Unit tests for content rules (name, ledger counts, advisories)   |
 | `pnpm e2e`                        | Playwright against the production build (run `pnpm build` first) |
-| `pnpm lhci`                       | Lighthouse CI: median of 3 mobile runs, with budgets             |
+| `pnpm lhci`                       | Lighthouse CI on a warmed server: median of 3 mobile runs        |
 | `pnpm analyze`                    | Turbopack bundle analysis into `.next/diagnostics/analyze`       |
 | `pnpm oss:refresh`                | Rebuild `content/oss.json` from the GitHub API (needs `gh`)      |
 

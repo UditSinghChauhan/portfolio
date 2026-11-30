@@ -1,8 +1,6 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "pnpm start -p 3300",
-      "startServerReadyPattern": "Ready",
       "url": [
         "http://localhost:3300/",
         "http://localhost:3300/work",

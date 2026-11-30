@@ -15,6 +15,8 @@
 /test-results/
 /playwright-report/
 /.lighthouseci/
+# chrome-launcher under WSL creates Windows-style temp profiles inside the project
+/C:*
 
 # generated content (Velite)
 /.velite/
