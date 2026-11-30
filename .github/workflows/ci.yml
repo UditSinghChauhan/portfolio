@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          # pnpm comes from corepack in the next step; the store is cached explicitly below.
+          package-manager-cache: false
       - run: npm install -g corepack@latest && corepack enable
       - name: pnpm store cache
         uses: actions/cache@v4
@@ -88,6 +90,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          package-manager-cache: false
       - run: npm install -g corepack@latest && corepack enable
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
