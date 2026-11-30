@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { closesNote, OssStatus } from '@/components/oss-status'
 import { PageHeading } from '@/components/page-heading'
 import { displayTitle, ossCheckedAt, ossEntries, type OssEntry } from '@/lib/content'
 
@@ -7,14 +8,6 @@ export const metadata: Metadata = {
   description:
     'Pull requests, issues and a security advisory in Twenty, Corsair, TraceRoot and nao.',
   alternates: { canonical: '/oss' },
-}
-
-const statusLabel: Record<OssEntry['status'], string> = {
-  merged: 'Merged',
-  open: 'Open',
-  reported: 'Reported',
-  closed: 'Closed',
-  published: 'Published advisory',
 }
 
 const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -43,7 +36,7 @@ export default function OssPage() {
       />
       <ol className="border-t border-rule">
         {ossEntries.map((e) => {
-          const ownFix = e.closes?.find((c) => c.filedByOwner)
+          const note = closesNote(e)
           return (
             <li key={e.id} id={anchorFor(e)} className="border-b border-rule py-4">
               <p className="text-small text-ink-3">
@@ -55,10 +48,9 @@ export default function OssPage() {
                   {displayTitle(e.title)}
                 </a>
               </p>
-              <p className="mt-1 text-small text-ink-2">
-                {statusLabel[e.status]}
-                {e.credit ? `, ${e.credit}` : null}
-                {ownFix ? `. Closes #${ownFix.number}, which I filed` : null}
+              {note ? <p className="mt-1 text-small text-ink-3">{note}</p> : null}
+              <p className="mt-1">
+                <OssStatus entry={e} />
               </p>
             </li>
           )

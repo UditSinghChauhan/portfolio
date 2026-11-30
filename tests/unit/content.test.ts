@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   allProjects,
+  contributionMark,
   displayTitle,
   featuredProjects,
   mergedPrCount,
@@ -50,6 +51,28 @@ describe('oss ledger', () => {
     )
     const issueRows = ossEntries.filter((e) => e.kind === 'issue')
     for (const i of issueRows) expect(closedByOwnPr.has(`${i.project}#${i.number}`)).toBe(false)
+  })
+
+  it('labels own-issue fixes: bugs "Found & fixed" (accent), proposals "Proposed & built" (ink-2)', () => {
+    const byId = (id: string) => {
+      const e = ossEntries.find((x) => x.id === id)
+      if (!e) throw new Error(`missing ${id}`)
+      return contributionMark(e)
+    }
+    expect(byId('twenty-pr-27310')).toEqual({
+      label: 'Found & fixed',
+      tone: 'accent',
+      issue: 27133,
+    })
+    expect(byId('twenty-pr-28821')).toMatchObject({ label: 'Found & fixed', tone: 'accent' })
+    expect(byId('corsair-pr-2240')).toEqual({
+      label: 'Proposed & built',
+      tone: 'ink-2',
+      issue: 2239,
+    })
+    expect(byId('corsair-pr-2224')).toMatchObject({ label: 'Proposed & built', issue: 2222 })
+    // Closes someone else's issue: no mark.
+    expect(byId('twenty-pr-26892')).toBeNull()
   })
 
   it('excludes the Forage job-simulation repository', () => {

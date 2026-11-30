@@ -25,6 +25,23 @@ export function mergedPrCount(inProjects: readonly OssEntry['project'][]): numbe
   ).length
 }
 
+export type ContributionMark = {
+  label: 'Found & fixed' | 'Proposed & built'
+  /** "Found & fixed" is one of the seven accent uses; "Proposed & built" stays ink-2 (DESIGN.md). */
+  tone: 'accent' | 'ink-2'
+  issue: number
+}
+
+/** The mark for a merged PR that closed an issue its author filed, or null. */
+export function contributionMark(e: OssEntry): ContributionMark | null {
+  if (e.kind !== 'pr' || e.status !== 'merged') return null
+  const own = e.closes?.find((c) => c.filedByOwner)
+  if (!own) return null
+  return own.kind === 'proposal'
+    ? { label: 'Proposed & built', tone: 'ink-2', issue: own.number }
+    : { label: 'Found & fixed', tone: 'accent', issue: own.number }
+}
+
 const conventionalPrefix =
   /^(feat|fix|docs|chore|refactor|perf|test|build|ci|style|revert)(\([^)]*\))?!?:\s*/
 
