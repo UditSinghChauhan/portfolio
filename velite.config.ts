@@ -1,0 +1,117 @@
+import { defineCollection, defineConfig, s } from 'velite'
+
+const isoDay = s.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
+
+const site = defineCollection({
+  name: 'Site',
+  pattern: 'site.yml',
+  single: true,
+  schema: s.object({
+    // The site name is fixed by decision; any other value fails the build.
+    name: s.literal('Udit Singh'),
+    positioning: s.string().min(20).max(120),
+    availability: s.array(s.string().min(5)).min(1).max(2),
+    email: s.string().email(),
+    links: s.object({
+      github: s.string().url(),
+      linkedin: s.string().url(),
+      x: s.string().url(),
+    }),
+  }),
+})
+
+const now = defineCollection({
+  name: 'Now',
+  pattern: 'now.yml',
+  single: true,
+  schema: s.object({
+    updated: isoDay,
+    lines: s.array(s.string().min(5)).min(1).max(3),
+  }),
+})
+
+const projects = defineCollection({
+  name: 'Project',
+  pattern: 'projects/*.mdx',
+  schema: s.object({
+    // The file name is the slug: content/projects/marketlab.mdx -> "marketlab".
+    slug: s.path().transform((p) => p.replace(/^projects\//, '')),
+    title: s.string().min(2).max(40),
+    summary: s.string().min(20).max(220),
+    tier: s.enum(['featured', 'more']),
+    order: s.number().int().min(1),
+    stack: s.array(s.string()).default([]),
+    role: s.string().optional(),
+    repo: s.string().url().optional(),
+    demo: s.string().url().optional(),
+    draft: s.boolean().default(true),
+    body: s.mdx(),
+  }),
+})
+
+const closesRef = s.object({
+  number: s.number().int().positive(),
+  title: s.string(),
+  filedByOwner: s.boolean(),
+})
+
+const ossEntry = s
+  .object({
+    id: s.string().regex(/^[a-z0-9-]+$/),
+    project: s.enum(['Twenty', 'Corsair', 'TraceRoot', 'nao']),
+    kind: s.enum(['pr', 'issue', 'advisory']),
+    number: s.number().int().positive().optional(),
+    ghsa: s
+      .string()
+      .regex(/^GHSA(-[23456789cfghjmpqrvwx]{4}){3}$/)
+      .optional(),
+    title: s.string().min(3),
+    url: s.string().url(),
+    status: s.enum(['merged', 'open', 'reported', 'closed', 'published']),
+    date: isoDay,
+    closes: s.array(closesRef).optional(),
+    severity: s.enum(['low', 'medium', 'high', 'critical']).optional(),
+    cvss: s.number().min(0).max(10).optional(),
+    credit: s
+      .string()
+      .regex(/^one of \d+ credited reporters$/)
+      .optional(),
+    fixedIn: s.string().optional(),
+  })
+  .superRefine((e, ctx) => {
+    const fail = (message: string) =>
+      ctx.addIssue({ code: 'custom', message: `${e.id}: ${message}` })
+    if (e.kind !== 'advisory' && e.number === undefined) fail('PRs and issues need a number')
+    if (e.kind === 'pr' && !['merged', 'open', 'closed'].includes(e.status))
+      fail(`a PR cannot be "${e.status}"`)
+    if (e.kind === 'issue' && !['open', 'reported', 'closed'].includes(e.status))
+      fail(`an issue cannot be "${e.status}"`)
+    // Only published advisories with a credit line may be listed; anything else stays out of the repo.
+    if (e.kind === 'advisory' && (e.status !== 'published' || !e.ghsa || !e.credit))
+      fail('advisories must be published, with a GHSA id and a credit line')
+    if (e.closes && !(e.kind === 'pr' && e.status === 'merged'))
+      fail('only merged PRs can close issues')
+  })
+
+const oss = defineCollection({
+  name: 'Oss',
+  pattern: 'oss.json',
+  single: true,
+  schema: s.object({
+    checkedAt: isoDay,
+    entries: s.array(ossEntry).min(1),
+  }),
+})
+
+export default defineConfig({
+  root: 'content',
+  output: {
+    data: '.velite',
+    assets: 'public/static',
+    base: '/static/',
+    name: '[name]-[hash:6].[ext]',
+    clean: true,
+  },
+  collections: { site, now, projects, oss },
+  strict: true,
+})
