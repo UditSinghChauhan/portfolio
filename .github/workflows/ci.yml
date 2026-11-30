@@ -54,7 +54,7 @@ jobs:
           args: >-
             --no-progress --include-fragments --max-concurrency 4
             --accept '200..=299,429'
-            --exclude 'linkedin\.com' --exclude '(^|\.)x\.com'
+            --exclude 'linkedin\.com' --exclude '^https://(www\.)?x\.com/'
             http://localhost:3000/ http://localhost:3000/work http://localhost:3000/oss
             http://localhost:3000/about http://localhost:3000/resume http://localhost:3000/colophon
             http://localhost:3000/work/marketlab http://localhost:3000/work/scout
