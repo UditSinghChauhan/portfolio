@@ -35,7 +35,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  images: { formats: ['image/avif', 'image/webp'] },
+  // Next 16 serves only allow-listed qualities; 70 keeps the hero portrait (the LCP image) light.
+  images: { formats: ['image/avif', 'image/webp'], qualities: [70, 75] },
   turbopack: {
     rules: {
       '*.css': {
