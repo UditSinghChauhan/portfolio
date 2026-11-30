@@ -13,7 +13,7 @@
     "dev:content": "velite dev",
     "build": "pnpm content && next build",
     "start": "next start",
-    "typecheck": "pnpm content && tsc --noEmit",
+    "typecheck": "pnpm content && next typegen && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -23,7 +23,7 @@ pnpm start        # serve the production build
 
 | Command                           | Does                                                             |
 | --------------------------------- | ---------------------------------------------------------------- |
-| `pnpm typecheck`                  | Content build, then `tsc --noEmit`                               |
+| `pnpm typecheck`                  | Content build, route types (`next typegen`), then `tsc --noEmit` |
 | `pnpm lint` / `pnpm format:check` | ESLint / Prettier                                                |
 | `pnpm test`                       | Unit tests for content rules (name, ledger counts, advisories)   |
 | `pnpm e2e`                        | Playwright against the production build (run `pnpm build` first) |
