@@ -6,8 +6,22 @@ import {
   featuredProjects,
   mergedPrCount,
   ossEntries,
+  ossProjects,
   site,
+  starsLabel,
 } from '@/lib/content'
+
+describe('starsLabel', () => {
+  it('rounds down to thousands, so it never overstates', () => {
+    expect(starsLabel(61_999)).toBe('61k')
+    expect(starsLabel(1_000)).toBe('1k')
+    expect(starsLabel(999)).toBe('999')
+  })
+  it('reads the counts from the ledger data', () => {
+    expect(ossProjects.Twenty.repo).toBe('twentyhq/twenty')
+    expect(ossProjects.Corsair.repo).toBe('corsairdev/corsair')
+  })
+})
 
 describe('site', () => {
   it('uses the decided name', () => {

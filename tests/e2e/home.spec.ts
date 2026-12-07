@@ -15,14 +15,46 @@ for (const theme of ['light', 'dark'] as const) {
       await page.setViewportSize(vp)
       await page.emulateMedia({ colorScheme: theme })
       await page.goto('/')
-      const box = await page.getByRole('link', { name: 'View work' }).first().boundingBox()
-      const copy = await page.getByRole('button', { name: /Copy email address/ }).boundingBox()
-      expect(box).not.toBeNull()
-      expect(copy).not.toBeNull()
-      expect(Math.max(box!.y + box!.height, copy!.y + copy!.height)).toBeLessThanOrEqual(vp.height)
+      // Primary actions: View work, Resume, the address and Copy. On desktop the profile links share
+      // that row; on phones they wrap to the next line (reported at the gate, not asserted here).
+      const work = await page.getByRole('link', { name: 'View work' }).first().boundingBox()
+      const copy = await page
+        .locator('[data-hero-contact]')
+        .getByRole('button', { name: /Copy email address/ })
+        .boundingBox()
+      expect(Math.max(work!.y + work!.height, copy!.y + copy!.height)).toBeLessThanOrEqual(
+        vp.height,
+      )
+      if (vp.width >= 768) {
+        const contact = await page.locator('[data-hero-contact]').boundingBox()
+        expect(contact!.y + contact!.height).toBeLessThanOrEqual(vp.height)
+      }
+      // On desktop "Selected work" peeks above the fold: at least the top 24 px of the heading shows.
+      if (vp.width >= 768) {
+        const heading = await page.getByRole('heading', { name: 'Selected work' }).boundingBox()
+        expect(heading!.y + 24).toBeLessThanOrEqual(vp.height)
+      }
     })
   }
 }
+
+test('section spacing after the hero exceeds every gap inside the work section', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 650 })
+  await page.goto('/')
+  const gaps = await page.evaluate(() => {
+    const hero = document.querySelector('[aria-labelledby="hero-name"]')!.getBoundingClientRect()
+    const work = document.querySelector('[aria-labelledby="work-title"]')!
+    const heading = work.querySelector('h2')!.getBoundingClientRect()
+    const list = work.querySelector('ul')!.getBoundingClientRect()
+    return {
+      section: work.getBoundingClientRect().top - hero.bottom,
+      inner: list.top - heading.bottom,
+    }
+  })
+  expect(gaps.section).toBeGreaterThan(gaps.inner)
+})
 
 test('every proof link lands on this site, on an element that exists', async ({ page }) => {
   await page.goto('/')
@@ -38,23 +70,39 @@ test('every proof link lands on this site, on an element that exists', async ({ 
   }
 })
 
-test('the proof line counts merged PRs from the ledger', async ({ page }) => {
+test('the proof line counts merged PRs from the ledger and glosses the names', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('link', { name: '7 PRs merged' })).toBeVisible()
+  const proof = page.locator('[data-hero-body] > p:nth-of-type(2)')
+  await expect(proof).toContainText('MarketLab, my exchange simulator,')
+  await expect(proof).toContainText('Scout, my research agent,')
+  await expect(proof).toContainText('into the open-source projects Twenty and Corsair')
+  // Star counts belong to the Open source section, never the hero.
+  await expect(page.locator('[aria-labelledby="hero-name"]')).not.toContainText('stars')
 })
 
-test('the email address is visible, and Copy copies it and confirms without changing width', async ({
+test('the hero email is visible and a mailto link; Copy copies it without changing width', async ({
   page,
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  const button = page.getByRole('button', { name: /Copy email address/ })
+  const row = page.locator('[data-hero-contact]')
+  const button = row.getByRole('button', { name: /Copy email address/ })
   const before = await button.boundingBox()
-  await expect(page.getByRole('link', { name: 'uditsinghchauhan720@gmail.com' })).toHaveAttribute(
+  await expect(row.getByRole('link', { name: 'uditsinghchauhan720@gmail.com' })).toHaveAttribute(
     'href',
     'mailto:uditsinghchauhan720@gmail.com',
   )
+  await expect(row.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/UditSinghChauhan',
+  )
+  await expect(row.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+    'href',
+    /linkedin\.com\/in\//,
+  )
+  await expect(row.getByRole('link', { name: 'X' })).toHaveCount(0) // X stays in the footer
   await button.click()
   await expect(button).toContainText('Copied')
   const after = await button.boundingBox()
@@ -64,7 +112,7 @@ test('the email address is visible, and Copy copies it and confirms without chan
   )
 })
 
-test('the portrait renders at 320 x 400 CSS px on desktop, never above 2x its source', async ({
+test('the portrait renders at 320 x 400 CSS px on desktop from the hero source', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -73,16 +121,50 @@ test('the portrait renders at 320 x 400 CSS px on desktop, never above 2x its so
   const box = await img.boundingBox()
   expect(Math.round(box!.width)).toBe(320)
   expect(Math.round(box!.height)).toBe(400)
+  const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc)
+  expect(src).toContain('hero.')
+  expect(src).not.toContain('hero-small')
+  expect(await img.getAttribute('fetchpriority')).toBe('high')
+  expect(await img.getAttribute('loading')).toBe('eager')
 })
 
-test('on a phone the portrait sits beside the name, above the fold', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 660 })
-  await page.goto('/')
-  const img = await page.getByRole('img', { name: /yellow kurta/ }).boundingBox()
-  const name = await page.locator('#hero-name').boundingBox()
-  expect(Math.round(img!.width)).toBe(72)
-  expect(img!.x).toBeGreaterThan(name!.x + name!.width - 1) // to the right of the name
-  expect(img!.y + img!.height).toBeLessThan(660)
+test.describe('on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 660 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  })
+
+  test('the portrait is 72 x 90 (4:5) beside the name, from its own small source', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const img = page.getByRole('img', { name: /yellow kurta/ })
+    await expect(img).toHaveJSProperty('complete', true)
+    const box = await img.boundingBox()
+    const name = await page.locator('#hero-name').boundingBox()
+    expect(Math.round(box!.width)).toBe(72)
+    expect(Math.round(box!.height)).toBe(90)
+    expect(box!.x).toBeGreaterThan(name!.x + name!.width - 1) // to the right of the name
+    expect(box!.y + box!.height).toBeLessThan(660)
+    const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc)
+    expect(src).toContain('hero-small')
+    expect(await img.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('0px')
+  })
+
+  test('work rows show an arrow without hover, and "All work" is the last row', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const rows = page.locator('[aria-labelledby="work-title"] ul > li')
+    await expect(rows.locator('[data-row-arrow]').first()).toBeVisible()
+    await expect(rows.last().getByRole('link', { name: /All work/ })).toBeVisible()
+    // The heading-row link is desktop only (display: none here), so only the last row is exposed.
+    await expect(
+      page.locator('[aria-labelledby="work-title"]').getByRole('link', { name: /All work/ }),
+    ).toHaveCount(1)
+  })
 })
 
 test('the work preview follows hover and focus, and shows the first project by default', async ({
@@ -102,10 +184,21 @@ test('the work preview follows hover and focus, and shows the first project by d
   await expect.poll(() => opacity(3)).toBe('1')
 })
 
-test('the home ledger lists merged pull requests only', async ({ page }) => {
+test('the home ledger lists merged pull requests only, with star counts from the data', async ({
+  page,
+}) => {
   await page.goto('/')
-  const rows = page.locator('[aria-labelledby="oss-title"] li')
+  const section = page.locator('[aria-labelledby="oss-title"]')
+  const rows = section.locator('li')
   await expect(rows).toHaveCount(7)
   await expect(rows.filter({ hasText: 'Proposed & built' })).toHaveCount(2)
   await expect(rows.filter({ hasText: 'Found & fixed' })).toHaveCount(3)
+  await expect(section.locator('[data-oss-context]')).toContainText(/has \d+k GitHub stars/)
+})
+
+test('Now shows the three current lines', async ({ page }) => {
+  await page.goto('/')
+  const items = page.locator('[aria-labelledby="now-title"] li')
+  await expect(items).toHaveCount(3)
+  await expect(items.first()).toContainText('Contributing integrations and fixes to Corsair')
 })
