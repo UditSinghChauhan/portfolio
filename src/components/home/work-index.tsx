@@ -23,13 +23,19 @@ const previews: Record<string, Preview> = {
 
 export function WorkIndex() {
   return (
-    <section aria-labelledby="work-title" className="section-gap">
+    // After the hero the gap is 64 px on desktop, so "Selected work" peeks above the fold at 1366 x 650; it
+    // still exceeds every gap inside a section (largest: 48 px, heading to list).
+    <section aria-labelledby="work-title" className="section-gap md:mt-16">
       <div className="mb-8 flex flex-col gap-2 md:mb-12 md:flex-row md:items-baseline md:justify-between">
         <h2 id="work-title" className="text-h2 font-semibold">
           Selected work
         </h2>
-        <Link href="/work" className="hit-44 justify-start text-small text-ink-2 link-quiet">
-          All work
+        {/* On phones this link is the last row of the list instead (below). */}
+        <Link
+          href="/work"
+          className="hit-44 hidden justify-start text-small text-ink-2 link-quiet md:inline-flex"
+        >
+          All work&nbsp;<span aria-hidden="true">→</span>
         </Link>
       </div>
       <div className="work-index grid grid-cols-1 items-start gap-x-6 md:grid-cols-12">
@@ -37,9 +43,17 @@ export function WorkIndex() {
           {featuredProjects.map((p, i) => (
             <li key={p.slug} className="border-b border-rule">
               <Link href={`/work/${p.slug}`} data-row={i} className="group block py-6">
+                {/* The arrow says "this opens" without hover; the accent underline still marks hover and focus. */}
                 <h3 className="text-statement font-semibold">
                   <span className="underline decoration-transparent decoration-2 underline-offset-[0.18em] transition-[text-decoration-color] duration-(--duration-ui) ease-(--ease-out) group-hover:decoration-accent group-focus-visible:decoration-accent">
                     {p.title}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    data-row-arrow
+                    className="ml-[0.3em] font-normal text-ink-2"
+                  >
+                    →
                   </span>
                 </h3>
                 <p className="mt-2 max-w-[40em] text-ink-2">{p.summary}</p>
@@ -49,6 +63,11 @@ export function WorkIndex() {
               </Link>
             </li>
           ))}
+          <li className="border-b border-rule md:hidden">
+            <Link href="/work" className="hit-44 w-full justify-start py-3 text-ink-2 link-quiet">
+              All work&nbsp;<span aria-hidden="true">→</span>
+            </Link>
+          </li>
         </ul>
         <div
           className="sticky top-8 hidden md:col-span-5 md:col-start-8 md:grid"
