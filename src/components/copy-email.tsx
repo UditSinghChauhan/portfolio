@@ -27,7 +27,7 @@ export function CopyEmail({ email }: { email: string }) {
     <button
       type="button"
       onClick={copy}
-      className="hit-44 justify-start text-left text-small font-semibold text-ink link-quiet"
+      className="hit-44 justify-start text-left text-small font-semibold text-ink link-quiet md:min-w-0"
     >
       {/* Both labels always occupy the cell; only visibility changes, so the width never does. */}
       <span className="grid" aria-hidden="true">
