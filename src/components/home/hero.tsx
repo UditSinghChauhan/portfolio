@@ -2,13 +2,13 @@ import Link from 'next/link'
 import { Picture } from '@/components/picture'
 import portrait from '@/assets/portrait/hero.png'
 import portraitSmall from '@/assets/portrait/hero-small.png'
-import { mergedPrCount, ossProjects, site, starsLabel } from '@/lib/content'
+import { mergedPrCount, site } from '@/lib/content'
 import { CopyEmail } from '@/components/copy-email'
 
 /**
  * Hero (DESIGN.md): name (display, ink), positioning (statement, ink), proof (body, ink-2),
- * availability (small, ink-2), actions, then the contact row. Star counts come from the ledger data.
- * Every proof link lands on this site; only those sections link out.
+ * availability (small, ink-2), actions, then the contact row. Star counts stay in the Open source
+ * section. Every proof link lands on this site; only those sections link out.
  *
  * Layout: on desktop the portrait (320 x 400) spans the right columns. On phones it is a 72 x 90 portrait
  * beside the name, from its own 144 x 180 source, so the face is above the fold and the text, not a
@@ -53,10 +53,7 @@ export function Hero() {
           <Link href="/oss#merged" className="link-quiet">
             <span className="tabular-nums">{merged}</span> PRs merged
           </Link>{' '}
-          into Twenty and Corsair, open-source projects with{' '}
-          <span className="tabular-nums">{starsLabel(ossProjects.Twenty.stars)}</span> and{' '}
-          <span className="tabular-nums">{starsLabel(ossProjects.Corsair.stars)}</span> GitHub
-          stars, and{' '}
+          into the open-source projects Twenty and Corsair, and{' '}
           <Link href="/oss#security" className="link-quiet">
             a credited security advisory in Twenty
           </Link>

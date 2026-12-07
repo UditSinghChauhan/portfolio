@@ -1,39 +1,51 @@
-import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
-// Realistic visible heights: browser chrome removed (gate decision, Phase 1).
+// Realistic visible heights: browser chrome removed (gate decisions, Phases 1 and 3). Phones use real
+// mobile emulation, so no desktop scrollbar narrows the layout.
 const fitViewports = [
-  { width: 1440, height: 790 },
-  { width: 1366, height: 650 },
-  { width: 390, height: 660 },
+  { width: 1440, height: 790, mobile: false },
+  { width: 1366, height: 650, mobile: false },
+  { width: 390, height: 660, mobile: true },
+  { width: 375, height: 667, mobile: true },
+  { width: 360, height: 640, mobile: true },
 ] as const
 
-for (const theme of ['light', 'dark'] as const) {
-  for (const vp of fitViewports) {
-    test(`hero actions are visible without scrolling at ${vp.width}x${vp.height} (${theme})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(vp)
-      await page.emulateMedia({ colorScheme: theme })
-      await page.goto('/')
-      // View work and Resume are above the fold everywhere. On phones the contact row falls below it
-      // since the proof line carries star counts (measured and reported at the gate, not asserted).
-      const work = await page.getByRole('link', { name: 'View work' }).first().boundingBox()
-      expect(work!.y + work!.height).toBeLessThanOrEqual(vp.height)
-      if (vp.width >= 768) {
-        // Desktop: the whole contact row too. At 1366x650 the actions must end by 610 px, the gate's
-        // condition for keeping the star clause in the proof line.
-        const contact = await page.locator('[data-hero-contact]').boundingBox()
-        const limit = vp.height === 650 ? 610 : vp.height
-        expect(contact!.y + contact!.height).toBeLessThanOrEqual(limit)
-      }
-      // At 1440x790 "Selected work" peeks above the fold: at least the top 24 px of the heading shows.
-      if (vp.width === 1440) {
-        const heading = await page.getByRole('heading', { name: 'Selected work' }).boundingBox()
-        expect(heading!.y + 24).toBeLessThanOrEqual(vp.height)
-      }
+for (const vp of fitViewports) {
+  test.describe(`hero fit at ${vp.width}x${vp.height}`, () => {
+    test.use({
+      viewport: { width: vp.width, height: vp.height },
+      isMobile: vp.mobile,
+      hasTouch: vp.mobile,
+      deviceScaleFactor: vp.mobile ? 3 : 1,
     })
-  }
+    for (const theme of ['light', 'dark'] as const) {
+      test(`actions are visible without scrolling (${theme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme })
+        await page.goto('/')
+        const bottom = async (el: Locator) => {
+          const box = (await el.boundingBox())!
+          return box.y + box.height
+        }
+        // View work and Resume, at every size.
+        for (const name of ['View work', 'Resume']) {
+          const button = page.locator('[data-hero-body]').getByRole('link', { name, exact: true })
+          expect(await bottom(button), name).toBeLessThanOrEqual(vp.height)
+        }
+        const contact = page.locator('[data-hero-contact]')
+        if (!vp.mobile) {
+          // Desktop: the whole contact row, and "Selected work" peeks (its top 24 px show).
+          expect(await bottom(contact)).toBeLessThanOrEqual(vp.height)
+          const heading = page.getByRole('heading', { name: 'Selected work' })
+          expect((await heading.boundingBox())!.y + 24).toBeLessThanOrEqual(vp.height)
+        } else if (vp.width === 390) {
+          // 390x660: the email and Copy; GitHub and LinkedIn wrap below the fold (accepted).
+          const email = contact.getByRole('link', { name: /@/ })
+          const copy = contact.getByRole('button', { name: /Copy email address/ })
+          expect(Math.max(await bottom(email), await bottom(copy))).toBeLessThanOrEqual(vp.height)
+        }
+      })
+    }
+  })
 }
 
 test('section spacing after the hero exceeds every gap inside the work section', async ({
@@ -68,9 +80,7 @@ test('every proof link lands on this site, on an element that exists', async ({ 
   }
 })
 
-test('the proof line counts merged PRs and stars from the ledger and glosses the names', async ({
-  page,
-}) => {
+test('the proof line counts merged PRs from the ledger and glosses the names', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('link', { name: '7 PRs merged' })).toBeVisible()
   const proof = page.locator('[data-hero-body] > p:nth-of-type(2)')
@@ -78,14 +88,9 @@ test('the proof line counts merged PRs and stars from the ledger and glosses the
     'MarketLab, my stock-exchange simulator, rebuilds its exact state after a restart by',
   )
   await expect(proof).toContainText('Scout, my research agent,')
-  // Star counts come from content/oss.json, rounded down; never typed into the component.
-  const oss = JSON.parse(readFileSync('content/oss.json', 'utf8')) as {
-    projects: Record<string, { stars: number }>
-  }
-  const k = (n: number) => `${Math.floor(n / 1000)}k`
-  await expect(proof).toContainText(
-    `into Twenty and Corsair, open-source projects with ${k(oss.projects.Twenty!.stars)} and ${k(oss.projects.Corsair!.stars)} GitHub stars, and`,
-  )
+  await expect(proof).toContainText('into the open-source projects Twenty and Corsair, and')
+  // Star counts belong to the Open source section, never the hero.
+  await expect(page.locator('[aria-labelledby="hero-name"]')).not.toContainText('stars')
 })
 
 test('the hero email is visible and a mailto link; Copy copies it without changing width', async ({
