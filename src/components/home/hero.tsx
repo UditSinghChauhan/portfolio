@@ -2,13 +2,13 @@ import Link from 'next/link'
 import { Picture } from '@/components/picture'
 import portrait from '@/assets/portrait/hero.png'
 import portraitSmall from '@/assets/portrait/hero-small.png'
-import { mergedPrCount, site } from '@/lib/content'
+import { mergedPrCount, ossProjects, site, starsLabel } from '@/lib/content'
 import { CopyEmail } from '@/components/copy-email'
 
 /**
  * Hero (DESIGN.md): name (display, ink), positioning (statement, ink), proof (body, ink-2),
- * availability (small, ink-3), actions, then the contact row. Every proof link lands on this site; only
- * those sections link out.
+ * availability (small, ink-2), actions, then the contact row. Star counts come from the ledger data.
+ * Every proof link lands on this site; only those sections link out.
  *
  * Layout: on desktop the portrait (320 x 400) spans the right columns. On phones it is a 72 x 90 portrait
  * beside the name, from its own 144 x 180 source, so the face is above the fold and the text, not a
@@ -41,7 +41,7 @@ export function Hero() {
       <div data-hero-body className="col-span-2 row-start-2 md:col-span-8">
         <p className="mt-3 max-w-[24em] text-statement">{site.positioning}</p>
         <p className="mt-4 max-w-[36em] text-ink-2">
-          MarketLab, my exchange simulator, rebuilds its exact state by{' '}
+          MarketLab, my stock-exchange simulator, rebuilds its exact state after a restart by{' '}
           <Link href="/work/marketlab#durable-by-replay" className="link-quiet">
             replaying its command log
           </Link>
@@ -53,13 +53,16 @@ export function Hero() {
           <Link href="/oss#merged" className="link-quiet">
             <span className="tabular-nums">{merged}</span> PRs merged
           </Link>{' '}
-          into the open-source projects Twenty and Corsair, and{' '}
+          into Twenty and Corsair, open-source projects with{' '}
+          <span className="tabular-nums">{starsLabel(ossProjects.Twenty.stars)}</span> and{' '}
+          <span className="tabular-nums">{starsLabel(ossProjects.Corsair.stars)}</span> GitHub
+          stars, and{' '}
           <Link href="/oss#security" className="link-quiet">
             a credited security advisory in Twenty
           </Link>
           .
         </p>
-        <p className="mt-3 text-small text-ink-3 md:mt-4">
+        <p className="mt-3 text-small text-ink-2 md:mt-4">
           {site.availability.map((line) => (
             <span key={line} className="block">
               {line}

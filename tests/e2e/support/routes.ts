@@ -32,11 +32,12 @@ export const layoutRoles: Record<string, string> = {
   '[data-footer-updated]': 'ink-3',
   '[data-mark="Found & fixed"]': 'accent',
   '[data-mark="Proposed & built"]': 'ink-2',
-  // Home hero hierarchy (DESIGN.md): name and positioning in ink, proof in ink-2, availability in ink-3.
+  // Home hero hierarchy (DESIGN.md): name and positioning in ink, proof and availability in ink-2
+  // (availability moved from ink-3 at the Phase 3 gate).
   '[data-hero-body] > p:nth-of-type(1)': 'ink',
   '[data-hero-body] > p:nth-of-type(2)': 'ink-2',
   '[data-hero-body] > p:nth-of-type(2) a': 'ink-2',
-  '[data-hero-body] > p:nth-of-type(3) span': 'ink-3',
+  '[data-hero-body] > p:nth-of-type(3) span': 'ink-2',
   'a[href^="mailto:"]': 'ink-2',
   '[data-hero-contact] a:not([href^="mailto:"])': 'ink-2',
   '.btn-primary': 'on-accent',
