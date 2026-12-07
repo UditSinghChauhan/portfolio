@@ -95,12 +95,19 @@ const ossEntry = s
       fail('only merged PRs can close issues')
   })
 
+const repoStars = s.object({
+  repo: s.string().regex(/^[\w.-]+\/[\w.-]+$/),
+  stars: s.number().int().min(0),
+})
+
 const oss = defineCollection({
   name: 'Oss',
   pattern: 'oss.json',
   single: true,
   schema: s.object({
     checkedAt: isoDay,
+    // Star counts read from the GitHub API on checkedAt (pnpm oss:refresh).
+    projects: s.object({ Twenty: repoStars, Corsair: repoStars, TraceRoot: repoStars }),
     entries: s.array(ossEntry).min(1),
   }),
 })

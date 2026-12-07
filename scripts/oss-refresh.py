@@ -92,5 +92,8 @@ for repo, ghsa in ADVISORIES:
                     "credit": f"one of {len(reporters)} credited reporters", "fixedIn": pv})
 
 entries.sort(key=lambda e: (e["date"], e["id"]), reverse=True)
-json.dump({"checkedAt": __import__("datetime").date.today().isoformat(), "entries": entries}, sys.stdout, indent=2)
+# Star counts as of the check, for context in the Open source section (never in the hero).
+projects = {PROJECT[repo]: {"repo": repo, "stars": gh(f"repos/{repo}")["stargazers_count"]} for repo in ITEMS}
+json.dump({"checkedAt": __import__("datetime").date.today().isoformat(), "projects": projects, "entries": entries},
+          sys.stdout, indent=2)
 print()

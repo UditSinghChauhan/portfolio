@@ -17,6 +17,15 @@ export function getProject(slug: string): Project | undefined {
 
 export const ossEntries = oss.entries
 export const ossCheckedAt = oss.checkedAt
+export const ossProjects = oss.projects
+
+/** 61,703 -> "61k". Rounded down, so the label never overstates the count it was read from. */
+export function starsLabel(stars: number): string {
+  return stars >= 1000 ? `${Math.floor(stars / 1000)}k` : String(stars)
+}
+
+/** The site's last-updated day: the newest of the dated content files. */
+export const lastUpdated = [now.updated, oss.checkedAt].sort().at(-1)!
 
 /** Merged PR count for the proof line, computed from the ledger so it can never drift. */
 export function mergedPrCount(inProjects: readonly OssEntry['project'][]): number {
