@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { buildSourceDay } from '../../src/lib/site-day'
 import { phoneWidths, routes, viewports } from './support/routes'
 
 for (const [name, size] of Object.entries(viewports)) {
@@ -97,10 +99,14 @@ test('the footer carries the contact block, then the colophon and last-updated l
   await expect(footer).toContainText(
     'I own what I ship: every commit, through review, release, and whatever breaks after.',
   )
-  await expect(footer.locator('[data-footer-updated] time')).toHaveAttribute(
-    'datetime',
-    /^\d{4}-\d{2}-\d{2}$/,
-  )
+  // Derived, not typed: the newest of the content dates and the last commit's day (build day without git).
+  const contentDays = [
+    /updated:\s*'(\d{4}-\d{2}-\d{2})'/.exec(readFileSync('content/now.yml', 'utf8'))![1]!,
+    (JSON.parse(readFileSync('content/oss.json', 'utf8')) as { checkedAt: string }).checkedAt,
+  ]
+  const expected = [...contentDays, buildSourceDay()].sort().at(-1)!
+  await expect(footer.locator('[data-footer-updated] time')).toHaveAttribute('datetime', expected)
+  expect(readFileSync('src/components/site-footer.tsx', 'utf8')).not.toMatch(/\d{4}-\d{2}-\d{2}/)
 })
 
 test('standalone controls are at least 44 x 44 px on a phone', async ({ page }) => {

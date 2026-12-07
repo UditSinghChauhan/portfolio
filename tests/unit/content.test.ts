@@ -1,15 +1,36 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { commitDay } from '@/lib/site-day'
 import {
   allProjects,
   contributionMark,
   displayTitle,
   featuredProjects,
+  latestDay,
   mergedPrCount,
   ossEntries,
   ossProjects,
   site,
   starsLabel,
 } from '@/lib/content'
+
+describe('last-updated day', () => {
+  it('takes the newest valid day and skips unset or malformed ones', () => {
+    expect(latestDay('2026-11-30', undefined, '2026-12-07', 'Dec 9')).toBe('2026-12-07')
+    expect(() => latestDay(undefined)).toThrow()
+  })
+  it('reads the last commit day from git', () => {
+    const git = execFileSync('git', ['log', '-1', '--format=%cs'], { encoding: 'utf8' }).trim()
+    expect(commitDay()).toBe(git)
+  })
+  it('returns null outside a git checkout, so the build day is used', () => {
+    const empty = mkdtempSync(join(tmpdir(), 'no-git-'))
+    expect(commitDay(empty)).toBeNull()
+  })
+})
 
 describe('starsLabel', () => {
   it('rounds down to thousands, so it never overstates', () => {

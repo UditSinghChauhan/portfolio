@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { buildSourceDay } from './src/lib/site-day'
 
 const isDev = process.env.NODE_ENV === 'development'
 
@@ -32,6 +33,8 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // Read once at build: the footer's "Last updated" is never typed by hand (src/lib/content.ts).
+  env: { SITE_SOURCE_DAY: buildSourceDay() },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
