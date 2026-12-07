@@ -1,4 +1,6 @@
 import { defineCollection, defineConfig, s } from 'velite'
+import { rehypeTie } from './src/lib/rehype-tie'
+import { tie } from './src/lib/typography'
 
 const isoDay = s.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
 
@@ -9,8 +11,9 @@ const site = defineCollection({
   schema: s.object({
     // The site name is fixed by decision; any other value fails the build.
     name: s.literal('Udit Singh'),
-    positioning: s.string().min(20).max(120),
-    availability: s.array(s.string().min(5)).min(1).max(2),
+    // Display strings get the site's line-break rules (src/lib/typography.ts).
+    positioning: s.string().min(20).max(120).transform(tie),
+    availability: s.array(s.string().min(5).transform(tie)).min(1).max(2),
     email: s.string().email(),
     links: s.object({
       github: s.string().url(),
@@ -26,7 +29,7 @@ const now = defineCollection({
   single: true,
   schema: s.object({
     updated: isoDay,
-    lines: s.array(s.string().min(5)).min(1).max(3),
+    lines: s.array(s.string().min(5).transform(tie)).min(1).max(3),
   }),
 })
 
@@ -37,11 +40,11 @@ const projects = defineCollection({
     // The file name is the slug: content/projects/marketlab.mdx -> "marketlab".
     slug: s.path().transform((p) => p.replace(/^projects\//, '')),
     title: s.string().min(2).max(40),
-    summary: s.string().min(20).max(220),
+    summary: s.string().min(20).max(220).transform(tie),
     tier: s.enum(['featured', 'more']),
     order: s.number().int().min(1),
     stack: s.array(s.string()).default([]),
-    role: s.string().optional(),
+    role: s.string().transform(tie).optional(),
     repo: s.string().url().optional(),
     demo: s.string().url().optional(),
     draft: s.boolean().default(true),
@@ -51,7 +54,7 @@ const projects = defineCollection({
 
 const closesRef = s.object({
   number: s.number().int().positive(),
-  title: s.string(),
+  title: s.string().transform(tie),
   filedByOwner: s.boolean(),
   // bug: a defect the owner found; proposal: a feature the owner proposed. Set by the owner, never inferred.
   kind: s.enum(['bug', 'proposal']),
@@ -67,7 +70,7 @@ const ossEntry = s
       .string()
       .regex(/^GHSA(-[23456789cfghjmpqrvwx]{4}){3}$/)
       .optional(),
-    title: s.string().min(3),
+    title: s.string().min(3).transform(tie),
     url: s.string().url(),
     status: s.enum(['merged', 'open', 'reported', 'closed', 'published']),
     date: isoDay,
@@ -77,6 +80,7 @@ const ossEntry = s
     credit: s
       .string()
       .regex(/^one of \d+ credited reporters$/)
+      .transform(tie)
       .optional(),
     fixedIn: s.string().optional(),
   })
@@ -122,5 +126,6 @@ export default defineConfig({
     clean: true,
   },
   collections: { site, now, projects, oss },
+  mdx: { rehypePlugins: [rehypeTie] },
   strict: true,
 })

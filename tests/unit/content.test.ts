@@ -80,7 +80,8 @@ describe('oss ledger', () => {
     expect(advisories.length).toBeGreaterThan(0)
     for (const a of advisories) {
       expect(a.status).toBe('published')
-      expect(a.credit).toMatch(/^one of \d+ credited reporters$/)
+      // The credit carries a no-break space after the count (src/lib/typography.ts).
+      expect(a.credit?.replaceAll(' ', ' ')).toMatch(/^one of \d+ credited reporters$/)
     }
   })
 
