@@ -18,6 +18,13 @@ OWNER = "UditSinghChauhan"
 ADVISORIES = [("twentyhq/twenty", "GHSA-9pfj-h2fx-29hg")]
 # Issues the owner filed as proposals (not defects) and then built. Decided by the owner, not inferred from titles.
 PROPOSALS = {("corsairdev/corsair", 2239), ("corsairdev/corsair", 2222)}
+# The credit is running prose: counts under ten are spelled out. One reporter is not "one of one": the schema
+# refuses it, so a sole credit gets its own wording by hand.
+SMALL = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+
+
+def count_word(n):
+    return SMALL[n] if n < 10 else str(n)
 
 
 def gh(path):
@@ -89,7 +96,7 @@ for repo, ghsa in ADVISORIES:
     entries.append({"id": f"{PROJECT[repo].lower()}-{ghsa.lower()}", "project": PROJECT[repo], "kind": "advisory", "ghsa": ghsa,
                     "title": d["summary"], "url": d["html_url"], "status": "published", "date": d["published_at"][:10],
                     "severity": d["severity"], "cvss": (d.get("cvss") or {}).get("score"),
-                    "credit": f"one of {len(reporters)} credited reporters", "fixedIn": pv})
+                    "credit": f"one of {count_word(len(reporters))} credited reporters", "fixedIn": pv})
 
 entries.sort(key=lambda e: (e["date"], e["id"]), reverse=True)
 # Star counts as of the check, for context in the Open source section (never in the hero).

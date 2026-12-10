@@ -190,7 +190,7 @@
       "date": "2026-10-19",
       "severity": "medium",
       "cvss": 6.5,
-      "credit": "one of 3 credited reporters",
+      "credit": "one of three credited reporters",
       "fixedIn": "twenty-server 2.48.0"
     },
     {

@@ -4,8 +4,8 @@ import { routes } from './support/routes'
 
 // Site-wide line-break rules (DESIGN.md, Typography; src/lib/typography.ts), checked on the rendered
 // text so content files, MDX and components are all covered: a number never breaks from the word after
-// it, and a short article never breaks from the link it introduces.
-test('numbers stay with their word and articles with their link, on every page', async ({
+// it, a short article never breaks from the link it introduces, and counts of 1,000 or more are grouped.
+test('numbers stay with their word and articles with their link, and counts are grouped, on every page', async ({
   page,
 }) => {
   const projectPages = readdirSync('content/projects').map(
@@ -37,6 +37,9 @@ test('numbers stay with their word and articles with their link, on every page',
         /(?<![\p{L}\d.,# -])(?!(?:19|20)\d\d(?!\d))\d[\d,.]*%? (?=⟦?\p{L})/gu,
         /(?<!\p{L})(?:a|an|A|An) ⟦/gu,
         /⟦(?:a|an|A|An) /gu,
+        // A count of 1,000 or more without separators ("1000 saved"); the same exclusions as
+        // groupThousands in src/lib/typography.ts.
+        /(?<![\p{L}\p{N}.,#:/@_-])(?<!\b(?:[A-Z]{2,}|Issue|PR)[  ]#?)(?!0|(?:19|20)\d\d(?!\d))\d{4,}(?![\p{N}\p{L}_×-]|[.,:]\d)/gu,
       ]
       return rules.flatMap((re) =>
         [...text.matchAll(re)].map((m) =>

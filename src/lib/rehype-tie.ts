@@ -1,4 +1,4 @@
-import { tie, tieLeadingArticle, tieTrailingArticle } from './typography'
+import { tieLeadingArticle, tieTrailingArticle, typeset } from './typography'
 
 // Minimal hast shapes; enough for a text walk without adding unist utilities as dependencies.
 type Text = { type: 'text'; value: string }
@@ -21,7 +21,7 @@ function walk(node: Node): void {
   if (isElement(node) && (node.tagName === 'code' || node.tagName === 'pre')) return
   const children = 'children' in node ? (node.children ?? []) : []
   children.forEach((child, i) => {
-    if (isText(child)) child.value = tie(child.value)
+    if (isText(child)) child.value = typeset(child.value)
     if (isElement(child) && child.tagName === 'a') {
       const before = children[i - 1]
       if (isText(before)) before.value = tieTrailingArticle(before.value)
@@ -32,7 +32,7 @@ function walk(node: Node): void {
   })
 }
 
-/** Applies the site's line-break rules (src/lib/typography.ts) to MDX text, outside code. */
+/** Applies the site's display rules (src/lib/typography.ts) to MDX text, outside code. */
 export function rehypeTie() {
   return (tree: Node) => walk(tree)
 }

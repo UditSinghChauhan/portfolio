@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { proofLine, proofText } from '@/lib/proof-line'
 import { rehypeTie } from '@/lib/rehype-tie'
 import { formatDay } from '@/lib/format'
-import { NBSP, tie } from '@/lib/typography'
+import { NBSP, groupThousands, tie, typeset } from '@/lib/typography'
 
 const show = (s: string) => s.replaceAll(NBSP, '~')
 
@@ -51,6 +51,33 @@ describe('tie', () => {
   })
   it('ties the day to its month in formatted dates', () => {
     expect(show(formatDay('2026-12-07'))).toBe('7~December 2026')
+  })
+})
+
+describe('groupThousands', () => {
+  it.each([
+    ['e.g. 1000 saved as 100', 'e.g. 1,000 saved as 100'],
+    ['about 700000 commands a second', 'about 700,000 commands a second'],
+    ['refused work for 1423 ms.', 'refused work for 1,423 ms.'],
+    ['seq 870 and 6000 ticks', 'seq 870 and 6,000 ticks'],
+  ])('groups %s', (input, expected) => {
+    expect(groupThousands(input)).toBe(expected)
+  })
+  it.each([
+    'full-time roles from 2027 onwards',
+    'with ADR 0004 and ADR 0009',
+    'Corsair PR #2240 and PR 2224, Issue 2716',
+    'GHSA-9pfj-h2fx-29hg is fixed in twenty-server 2.48.0',
+    'at 8eda976 and a72c3ea',
+    'measured at 1440×790 and 1366x650',
+    'a 2.1 GHz core, 1.17 million commands, 23:34:42.745',
+    'already 1,000 saved',
+    'https://example.com/pull/1993',
+  ])('leaves %s alone', (input) => {
+    expect(groupThousands(input)).toBe(input)
+  })
+  it('runs before the ties, so a grouped count still keeps its word', () => {
+    expect(show(typeset('e.g. 1000 saved as 100'))).toBe('e.g. 1,000~saved as 100')
   })
 })
 
