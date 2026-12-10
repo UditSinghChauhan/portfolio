@@ -69,14 +69,23 @@ export const proseComponents = {
  * A table written as JSX in MDX (<DataTable><caption>…</caption><thead>…</thead><tbody>…</tbody></DataTable>).
  * MDX passes literal JSX tags through unmapped, so the styles sit on this wrapper; the caption and cells stay
  * JSX children, so their text still gets the typography rules. Rules between rows: tabular content only.
- * Tabular figures only in the first column (times): the face's tnum also widens commas and colons.
+ * Tabular figures are opt-in, for a first column of times only (<DataTable timeColumn>): the face's tnum
+ * gives commas and full stops a figure's width, so in prose cells "1.17" and "alone," read as spaced.
  * A link alone in a cell (a source) is a standalone control: 44 px tall, with negative margin so rows keep
  * their height.
  */
-function DataTable({ children }: { children: ReactNode }) {
+function DataTable({
+  children,
+  timeColumn = false,
+}: {
+  children: ReactNode
+  timeColumn?: boolean
+}) {
   return (
     <div className={`${measure} mt-6`}>
-      <table className="w-full border-collapse text-left text-small [&_caption]:mb-2 [&_caption]:text-left [&_caption]:text-ink-3 [&_td]:border-b [&_td]:border-rule [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top [&_td]:text-ink-2 [&_td:first-child]:tabular-nums [&_td:last-child]:pr-0 [&_td>a:only-child]:-my-3 [&_td>a:only-child]:inline-flex [&_td>a:only-child]:min-h-11 [&_td>a:only-child]:items-center [&_th]:border-b [&_th]:border-rule [&_th]:py-2 [&_th]:pr-4 [&_th]:align-bottom [&_th]:font-semibold [&_th:last-child]:pr-0">
+      <table
+        className={`w-full border-collapse text-left text-small [&_caption]:mb-2 [&_caption]:text-left [&_caption]:text-ink-3 [&_td]:border-b [&_td]:border-rule [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top [&_td]:text-ink-2 [&_td:last-child]:pr-0 [&_td>a:only-child]:-my-3 [&_td>a:only-child]:inline-flex [&_td>a:only-child]:min-h-11 [&_td>a:only-child]:items-center [&_th]:border-b [&_th]:border-rule [&_th]:py-2 [&_th]:pr-4 [&_th]:align-bottom [&_th]:font-semibold [&_th:last-child]:pr-0 ${timeColumn ? '[&_td:first-child]:tabular-nums' : ''}`}
+      >
         {children}
       </table>
     </div>

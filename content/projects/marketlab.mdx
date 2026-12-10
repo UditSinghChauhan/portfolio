@@ -109,7 +109,7 @@ The fix is a handover the old instance agrees to. The new instance asks over Pos
 
 The live instance was still running the old build, which could not hear the request, so I moved production to a second service and let the old one shut down normally. The next deploy found the service asleep and needed no handover. The first real one came with the deploy of #36, while a page was open:
 
-<DataTable>
+<DataTable timeColumn>
   <caption>The first production handover, 29 November 2026 (times in IST)</caption>
   <thead>
     <tr>

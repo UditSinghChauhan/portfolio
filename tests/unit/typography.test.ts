@@ -81,6 +81,27 @@ describe('groupThousands', () => {
   })
 })
 
+// The pass only ever turns a space into a no-break space or adds a thousands comma: decimals, commas and
+// other punctuation come out exactly as they went in.
+describe('typeset leaves decimals and punctuation alone', () => {
+  it.each([
+    ['about 1.17 million engine commands', 'about 1.17~million engine commands'],
+    ['0.5 s, against 46–55 s', '0.5~s, against 46–55~s'],
+    ['p50 6 ms, so about 150 user commands', 'p50 6~ms, so about 150~user commands'],
+    ['a fee of ₹0.10 per order', 'a fee of ₹0.10~per order'],
+    ['₹0.10', '₹0.10'],
+    ['after 24 hours, the snapshot', 'after 24~hours, the snapshot'],
+    ['163–165 ms, three runs', '163–165~ms, three runs'],
+    ['Matching alone, bot order flow; then 6 s.', 'Matching alone, bot order flow; then 6~s.'],
+  ])('%s', (input, expected) => {
+    const out = typeset(input)
+    expect(show(out)).toBe(expected)
+    // Same text once no-break spaces are read as spaces: nothing inserted, nothing moved.
+    expect(out.replaceAll(NBSP, ' ')).toBe(input)
+    expect(out).not.toMatch(/[  ],|\d[  ]\.[  ]\d/)
+  })
+})
+
 describe('rehypeTie', () => {
   const text = (value: string) => ({ type: 'text', value })
   const el = (tagName: string, children: unknown[]) => ({ type: 'element', tagName, children })
