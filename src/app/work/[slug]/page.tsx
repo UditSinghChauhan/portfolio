@@ -9,6 +9,9 @@ import { PageHeading } from '@/components/page-heading'
 import { allProjects, getProject } from '@/lib/content'
 import { MdxContent } from '@/lib/mdx'
 
+// Every slug is a param, drafts included: Cache Components refuses an empty list, and in production every
+// project can be a draft. getProject returns nothing for a draft there, so its page is prerendered as the
+// 404 page, with none of its content (src/lib/content.ts; scripts/check-published.mjs reads the output).
 export function generateStaticParams() {
   return allProjects.map((p) => ({ slug: p.slug }))
 }

@@ -6,7 +6,7 @@ import careerradar from '@/assets/work/careerradar.png'
 import marketlab from '@/assets/work/marketlab.png'
 import scoutDark from '@/assets/work/scout-dark.png'
 import scoutLight from '@/assets/work/scout-light.png'
-import { featuredProjects } from '@/lib/content'
+import { featuredProjects, hasPage } from '@/lib/content'
 
 type Preview = { light: StaticImageData; dark?: StaticImageData; caption: string }
 
@@ -40,29 +40,45 @@ export function WorkIndex() {
       </div>
       <div className="work-index grid grid-cols-1 items-start gap-x-6 md:grid-cols-12">
         <ul className="border-t border-rule md:col-span-7">
-          {featuredProjects.map((p, i) => (
-            <li key={p.slug} className="border-b border-rule">
-              <Link href={`/work/${p.slug}`} data-row={i} className="group block py-6">
+          {featuredProjects.map((p, i) => {
+            const body = (
+              <>
                 {/* The arrow says "this opens" without hover; the accent underline still marks hover and focus. */}
                 <h3 className="text-statement font-semibold">
                   <span className="underline decoration-transparent decoration-2 underline-offset-[0.18em] transition-[text-decoration-color] duration-(--duration-ui) ease-(--ease-out) group-hover:decoration-accent group-focus-visible:decoration-accent">
                     {p.title}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    data-row-arrow
-                    className="ml-[0.3em] font-normal text-ink-2"
-                  >
-                    →
-                  </span>
+                  {hasPage(p) ? (
+                    <span
+                      aria-hidden="true"
+                      data-row-arrow
+                      className="ml-[0.3em] font-normal text-ink-2"
+                    >
+                      →
+                    </span>
+                  ) : null}
                 </h3>
                 <p className="mt-2 max-w-[40em] text-ink-2">{p.summary}</p>
                 {p.stack.length > 0 ? (
                   <p className="mt-2 text-small text-ink-3">{p.stack.join(', ')}</p>
                 ) : null}
-              </Link>
-            </li>
-          ))}
+              </>
+            )
+            return (
+              <li key={p.slug} className="border-b border-rule">
+                {/* A draft in a production build has no page: the row names it but does not link. */}
+                {hasPage(p) ? (
+                  <Link href={`/work/${p.slug}`} data-row={i} className="group block py-6">
+                    {body}
+                  </Link>
+                ) : (
+                  <div data-row={i} className="block py-6">
+                    {body}
+                  </div>
+                )}
+              </li>
+            )
+          })}
           <li className="border-b border-rule md:hidden">
             <Link href="/work" className="hit-44 w-full justify-start py-3 text-ink-2 link-quiet">
               All work&nbsp;<span aria-hidden="true">→</span>
