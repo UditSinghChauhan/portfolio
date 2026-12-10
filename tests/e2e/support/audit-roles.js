@@ -5,12 +5,13 @@
 // Selectors that match nothing visible on this page are skipped and left out of `matched`; the caller checks
 // that every selector matched on at least one page, which catches typos without failing pages that lack it.
 window.auditRoles = (roles, accentAllowed) => {
-  const root = getComputedStyle(document.documentElement)
-  const tok = (n) =>
-    root
-      .getPropertyValue('--' + n)
-      .trim()
-      .toUpperCase()
+  // Resolve tokens through the browser: minified CSS may write #FFFFFF as #FFF, but computed colours agree.
+  const probe = document.createElement('span')
+  document.body.appendChild(probe)
+  const tok = (n) => {
+    probe.style.color = `var(--${n})`
+    return hex(getComputedStyle(probe).color)
+  }
   const hex = (c) => {
     const m = String(c).match(/\d+(\.\d+)?/g)
     return m
@@ -47,6 +48,7 @@ window.auditRoles = (roles, accentAllowed) => {
   })
   const acc = tok('accent')
   document.querySelectorAll('body *').forEach((e) => {
+    if (e === probe) return // the audit's own colour probe
     const s = getComputedStyle(e)
     const uses = []
     if (hex(s.color) === acc) uses.push('color')
@@ -58,5 +60,6 @@ window.auditRoles = (roles, accentAllowed) => {
     if (uses.length && !accentAllowed.some((a) => e.matches(a)))
       failures.push(`ACCENT ${label(e)}: ${uses.join(',')}`)
   })
+  probe.remove()
   return { failures, checked, matched }
 }

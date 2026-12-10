@@ -1,5 +1,19 @@
 {
   "checkedAt": "2026-11-30",
+  "projects": {
+    "Twenty": {
+      "repo": "twentyhq/twenty",
+      "stars": 61703
+    },
+    "Corsair": {
+      "repo": "corsairdev/corsair",
+      "stars": 15605
+    },
+    "TraceRoot": {
+      "repo": "traceroot-ai/traceroot",
+      "stars": 1505
+    }
+  },
   "entries": [
     {
       "id": "corsair-pr-2240",

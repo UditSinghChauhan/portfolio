@@ -1,13 +1,48 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { commitDay } from '@/lib/site-day'
 import {
   allProjects,
   contributionMark,
   displayTitle,
   featuredProjects,
+  latestDay,
   mergedPrCount,
   ossEntries,
+  ossProjects,
   site,
+  starsLabel,
 } from '@/lib/content'
+
+describe('last-updated day', () => {
+  it('takes the newest valid day and skips unset or malformed ones', () => {
+    expect(latestDay('2026-11-30', undefined, '2026-12-07', 'Dec 9')).toBe('2026-12-07')
+    expect(() => latestDay(undefined)).toThrow()
+  })
+  it('reads the last commit day from git', () => {
+    const git = execFileSync('git', ['log', '-1', '--format=%cs'], { encoding: 'utf8' }).trim()
+    expect(commitDay()).toBe(git)
+  })
+  it('returns null outside a git checkout, so the build day is used', () => {
+    const empty = mkdtempSync(join(tmpdir(), 'no-git-'))
+    expect(commitDay(empty)).toBeNull()
+  })
+})
+
+describe('starsLabel', () => {
+  it('rounds down to thousands, so it never overstates', () => {
+    expect(starsLabel(61_999)).toBe('61k')
+    expect(starsLabel(1_000)).toBe('1k')
+    expect(starsLabel(999)).toBe('999')
+  })
+  it('reads the counts from the ledger data', () => {
+    expect(ossProjects.Twenty.repo).toBe('twentyhq/twenty')
+    expect(ossProjects.Corsair.repo).toBe('corsairdev/corsair')
+  })
+})
 
 describe('site', () => {
   it('uses the decided name', () => {
@@ -23,6 +58,10 @@ describe('projects', () => {
       'careerradar',
       'bridge',
     ])
+  })
+
+  it('keeps the featured list within the six preview rules in globals.css', () => {
+    expect(featuredProjects.length).toBeLessThanOrEqual(6)
   })
 
   it('has unique slugs', () => {
@@ -41,7 +80,8 @@ describe('oss ledger', () => {
     expect(advisories.length).toBeGreaterThan(0)
     for (const a of advisories) {
       expect(a.status).toBe('published')
-      expect(a.credit).toMatch(/^one of \d+ credited reporters$/)
+      // The credit carries a no-break space after the count (src/lib/typography.ts).
+      expect(a.credit?.replaceAll(' ', ' ')).toMatch(/^one of \d+ credited reporters$/)
     }
   })
 

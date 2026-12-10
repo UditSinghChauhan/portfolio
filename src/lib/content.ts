@@ -17,6 +17,25 @@ export function getProject(slug: string): Project | undefined {
 
 export const ossEntries = oss.entries
 export const ossCheckedAt = oss.checkedAt
+export const ossProjects = oss.projects
+
+/** 61,703 -> "61k". Rounded down, so the label never overstates the count it was read from. */
+export function starsLabel(stars: number): string {
+  return stars >= 1000 ? `${Math.floor(stars / 1000)}k` : String(stars)
+}
+
+/** The newest of several ISO days (YYYY-MM-DD); unset or malformed entries are skipped. */
+export function latestDay(...days: (string | undefined)[]): string {
+  const valid = days.filter((d): d is string => d !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(d))
+  if (valid.length === 0) throw new Error('latestDay: no valid ISO day')
+  return valid.sort().at(-1)!
+}
+
+/**
+ * The site's last-updated day, derived at build: the newest of the dated content files and the day of
+ * the last commit (SITE_SOURCE_DAY, set in next.config.ts; the build day when git history is missing).
+ */
+export const lastUpdated = latestDay(now.updated, oss.checkedAt, process.env.SITE_SOURCE_DAY)
 
 /** Merged PR count for the proof line, computed from the ledger so it can never drift. */
 export function mergedPrCount(inProjects: readonly OssEntry['project'][]): number {

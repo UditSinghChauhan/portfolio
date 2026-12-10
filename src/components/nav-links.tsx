@@ -3,22 +3,24 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+// Below 480 px Resume leaves the nav: it is a hero button and a footer link, and three 44 px targets
+// leave the header room to breathe at 360 px.
 const items = [
-  { href: '/work', label: 'Work' },
-  { href: '/oss', label: 'Open source' },
-  { href: '/about', label: 'About' },
-  { href: '/resume', label: 'Resume' },
+  { href: '/work', label: 'Work', narrow: true },
+  { href: '/oss', label: 'Open source', narrow: true },
+  { href: '/about', label: 'About', narrow: true },
+  { href: '/resume', label: 'Resume', narrow: false },
 ] as const
 
 export function NavLinks() {
   const pathname = usePathname()
   return (
     <nav aria-label="Main">
-      <ul className="flex items-center gap-2 text-small whitespace-nowrap md:gap-6">
-        {items.map(({ href, label }) => {
+      <ul className="flex items-center gap-3 text-small whitespace-nowrap md:gap-6">
+        {items.map(({ href, label, narrow }) => {
           const current = pathname === href || pathname.startsWith(`${href}/`)
           return (
-            <li key={href}>
+            <li key={href} className={narrow ? undefined : 'max-[479px]:hidden'}>
               <Link
                 href={href}
                 aria-current={current ? 'page' : undefined}
