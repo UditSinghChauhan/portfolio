@@ -8,7 +8,7 @@
     "pnpm": ">=12.23.0"
   },
   "scripts": {
-    "content": "velite build --clean",
+    "content": "velite build --clean --strict",
     "dev": "pnpm content && next dev",
     "dev:content": "velite dev",
     "build": "pnpm content && next build",
