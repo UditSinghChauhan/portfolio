@@ -117,8 +117,9 @@ test('standalone controls are at least 44 x 44 px on a phone', async ({ page }) 
       [...document.querySelectorAll('a, button')]
         .filter((e) => e.getClientRects().length)
         // Links inside a sentence are exempt (WCAG 2.5.8): their block holds more text than the link.
+        // A figure caption is such a sentence; a link alone in a table cell is not, so it gets 44 px.
         .filter((e) => {
-          const block = e.closest('p, li, dd, h1, h2, h3')
+          const block = e.closest('p, li, dd, h1, h2, h3, figcaption')
           const own = e.textContent?.trim().length ?? 0
           return !(block && (block.textContent?.trim().length ?? 0) > own + 3)
         })

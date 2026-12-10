@@ -47,6 +47,22 @@ const projects = defineCollection({
     role: s.string().transform(typeset).optional(),
     repo: s.string().url().optional(),
     demo: s.string().url().optional(),
+    // An honest wake note under the TL;DR links when the demo runs on a plan that sleeps ("about a minute").
+    demoNote: s.string().min(10).transform(typeset).optional(),
+    // A health URL the case study pings once on open so the demo wakes; its origin must be in src/lib/wake.ts.
+    wake: s.string().url().optional(),
+    // The case study's TL;DR (DESIGN.md, Components): what it is, the hard part, and how to check it.
+    tldr: s
+      .object({
+        what: s.string().min(20).transform(typeset),
+        hard: s.string().min(20).transform(typeset),
+        check: s.string().min(20).transform(typeset),
+      })
+      .optional(),
+    // Links beside the demo and the repository in the TL;DR, in this order (e.g. a verification page).
+    links: s
+      .array(s.object({ label: s.string().min(2).max(40), href: s.string().url() }))
+      .default([]),
     draft: s.boolean().default(true),
     body: s.mdx(),
   }),

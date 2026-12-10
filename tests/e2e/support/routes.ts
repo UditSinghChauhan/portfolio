@@ -51,6 +51,20 @@ export const layoutRoles: Record<string, string> = {
   '[data-preview] figcaption': 'ink-3',
   '[aria-labelledby="oss-title"] time': 'ink-3',
   '[aria-labelledby="now-title"] li': 'ink',
+  // Case study (DESIGN.md, Components): TL;DR terms quiet, text in ink, the wake note in ink-3; margin notes
+  // ink-2 with an ink lead and an ink-3 source; reference numbers ink-2; captions ink-3.
+  '[data-tldr] dt': 'ink-3',
+  '[data-tldr] dd': 'ink',
+  '[data-tldr] a': 'ink',
+  '[data-demo-note]': 'ink-3',
+  '[data-note]': 'ink-2',
+  '[data-note-num]': 'ink-2',
+  '[data-note-lead]': 'ink',
+  '[data-note-source]': 'ink-3',
+  '[data-note-ref]': 'ink-2',
+  'article figcaption': 'ink-3',
+  'article td': 'ink-2',
+  'article th': 'ink',
 }
 
 /** The seven allowed accent uses that can appear in the layout. */
@@ -60,5 +74,6 @@ export const accentAllowed = [
   '[data-mark="Found & fixed"]', // the only accent mark in the ledger
   '.btn-primary', // primary button fill
   '.link-quiet:hover', // link underline on hover
+  '[data-diagram-key]', // the one key node in each diagram
   ':focus-visible', // focus ring (outline is not inspected here, kept for completeness)
 ]

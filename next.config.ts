@@ -1,10 +1,8 @@
 import type { NextConfig } from 'next'
 import { buildSourceDay } from './src/lib/site-day'
+import { wakeHosts } from './src/lib/wake'
 
 const isDev = process.env.NODE_ENV === 'development'
-
-// Hosts the case studies may wake with a fail-silent ping (Phase 4 adds the rest as they are verified).
-const wakeHosts = ['https://marketlab-app.onrender.com']
 
 const csp = [
   "default-src 'self'",
