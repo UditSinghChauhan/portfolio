@@ -1,0 +1,6 @@
+{
+  "frameworkJsGz": 141223,
+  "measuredOn": "2026-11-30",
+  "method": "Untouched create-next-app@16.4.6 scaffold (server-only page, Next 16.4.6, React 19.3.0, Turbopack), next start, every script the home page loaded, gzip at the default level. 'Own JS' = a route's total minus this figure.",
+  "remeasureWhen": "Next.js or React is upgraded"
+}

@@ -1,0 +1,281 @@
+{
+  "checkedAt": "2026-11-30",
+  "entries": [
+    {
+      "id": "corsair-pr-2240",
+      "project": "Corsair",
+      "kind": "pr",
+      "number": 2240,
+      "title": "feat(square): add the Square plugin",
+      "url": "https://github.com/corsairdev/corsair/pull/2240",
+      "status": "merged",
+      "date": "2026-11-17",
+      "closes": [
+        {
+          "number": 2239,
+          "title": "Integration request: Square plugin",
+          "filedByOwner": true
+        }
+      ]
+    },
+    {
+      "id": "corsair-pr-2224",
+      "project": "Corsair",
+      "kind": "pr",
+      "number": 2224,
+      "title": "feat(mistralai): add the Mistral AI plugin",
+      "url": "https://github.com/corsairdev/corsair/pull/2224",
+      "status": "merged",
+      "date": "2026-11-17",
+      "closes": [
+        {
+          "number": 2222,
+          "title": "Integration request: Mistral AI plugin",
+          "filedByOwner": true
+        }
+      ]
+    },
+    {
+      "id": "corsair-issue-2227",
+      "project": "Corsair",
+      "kind": "issue",
+      "number": 2227,
+      "title": "Plugin checks for risk levels, duplicate account fields and refine-required inputs",
+      "url": "https://github.com/corsairdev/corsair/issues/2227",
+      "status": "open",
+      "date": "2026-11-11"
+    },
+    {
+      "id": "corsair-pr-1993",
+      "project": "Corsair",
+      "kind": "pr",
+      "number": 1993,
+      "title": "fix(gmail): keep stored messages and labels when listing",
+      "url": "https://github.com/corsairdev/corsair/pull/1993",
+      "status": "merged",
+      "date": "2026-11-07"
+    },
+    {
+      "id": "twenty-pr-28821",
+      "project": "Twenty",
+      "kind": "pr",
+      "number": 28821,
+      "title": "fix(rich-text): keep nested task item content out of markdown code blocks",
+      "url": "https://github.com/twentyhq/twenty/pull/28821",
+      "status": "merged",
+      "date": "2026-10-29",
+      "closes": [
+        {
+          "number": 28820,
+          "title": "Content nested under a checklist item becomes a code block when rich text markdown is written back (MCP/AI edits)",
+          "filedByOwner": true
+        }
+      ]
+    },
+    {
+      "id": "corsair-issue-1998",
+      "project": "Corsair",
+      "kind": "issue",
+      "number": 1998,
+      "title": "Integration pages: the \"Connect <App>\" MCP step opens SDK key setup instead of connecting the app",
+      "url": "https://github.com/corsairdev/corsair/issues/1998",
+      "status": "reported",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "corsair-issue-1992",
+      "project": "Corsair",
+      "kind": "issue",
+      "number": 1992,
+      "title": "gmail: synced messages are stored as {id, threadId} stubs, so search_data over Gmail returns bare ids",
+      "url": "https://github.com/corsairdev/corsair/issues/1992",
+      "status": "open",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "twenty-issue-28829",
+      "project": "Twenty",
+      "kind": "issue",
+      "number": 28829,
+      "title": "Rich text: video/audio captions are dropped and image alignment is ignored when BlockNote notes are converted to TipTap",
+      "url": "https://github.com/twentyhq/twenty/issues/28829",
+      "status": "open",
+      "date": "2026-10-25"
+    },
+    {
+      "id": "corsair-issue-1944",
+      "project": "Corsair",
+      "kind": "issue",
+      "number": 1944,
+      "title": "db: `upsertByEntityId` replaces the stored row, so partial writes wipe cached fields",
+      "url": "https://github.com/corsairdev/corsair/issues/1944",
+      "status": "open",
+      "date": "2026-10-23"
+    },
+    {
+      "id": "traceroot-pr-2717",
+      "project": "TraceRoot",
+      "kind": "pr",
+      "number": 2717,
+      "title": "fix(rest): exclude evaluation traces from metadata key discovery",
+      "url": "https://github.com/traceroot-ai/traceroot/pull/2717",
+      "status": "open",
+      "date": "2026-10-22"
+    },
+    {
+      "id": "traceroot-issue-2716",
+      "project": "TraceRoot",
+      "kind": "issue",
+      "number": 2716,
+      "title": "Metadata key suggestions include keys only evaluation traces carry, which then match no trace",
+      "url": "https://github.com/traceroot-ai/traceroot/issues/2716",
+      "status": "open",
+      "date": "2026-10-22"
+    },
+    {
+      "id": "twenty-issue-28329",
+      "project": "Twenty",
+      "kind": "issue",
+      "number": 28329,
+      "title": "Workflow conditions save a different number when typed at normal speed (e.g. 1000 saved as 100)",
+      "url": "https://github.com/twentyhq/twenty/issues/28329",
+      "status": "reported",
+      "date": "2026-10-21"
+    },
+    {
+      "id": "traceroot-pr-2687",
+      "project": "TraceRoot",
+      "kind": "pr",
+      "number": 2687,
+      "title": "test(worker): move worker tests under tests/ so CI runs them",
+      "url": "https://github.com/traceroot-ai/traceroot/pull/2687",
+      "status": "open",
+      "date": "2026-10-21"
+    },
+    {
+      "id": "twenty-issue-28047",
+      "project": "Twenty",
+      "kind": "issue",
+      "number": 28047,
+      "title": "App stays on the loading skeleton forever when any one metadata query fails",
+      "url": "https://github.com/twentyhq/twenty/issues/28047",
+      "status": "reported",
+      "date": "2026-10-20"
+    },
+    {
+      "id": "twenty-ghsa-9pfj-h2fx-29hg",
+      "project": "Twenty",
+      "kind": "advisory",
+      "ghsa": "GHSA-9pfj-h2fx-29hg",
+      "title": "IMAP and SMTP connected-account connections do not verify the mail server's TLS certificate",
+      "url": "https://github.com/twentyhq/twenty/security/advisories/GHSA-9pfj-h2fx-29hg",
+      "status": "published",
+      "date": "2026-10-19",
+      "severity": "medium",
+      "cvss": 6.5,
+      "credit": "one of 3 credited reporters",
+      "fixedIn": "twenty-server 2.48.0"
+    },
+    {
+      "id": "twenty-issue-27804",
+      "project": "Twenty",
+      "kind": "issue",
+      "number": 27804,
+      "title": "Cursor pagination ordered by a DATE_TIME field skips or repeats records that share a millisecond",
+      "url": "https://github.com/twentyhq/twenty/issues/27804",
+      "status": "reported",
+      "date": "2026-10-16"
+    },
+    {
+      "id": "nao-issue-1903",
+      "project": "nao",
+      "kind": "issue",
+      "number": 1903,
+      "title": "[bug] citation.get returns the old SQL after a query is edited",
+      "url": "https://github.com/getnao/nao/issues/1903",
+      "date": "2026-10-13",
+      "status": "reported"
+    },
+    {
+      "id": "twenty-pr-27345",
+      "project": "Twenty",
+      "kind": "pr",
+      "number": 27345,
+      "title": "fix(mcp): stop requiring defaulted fields in create tool schemas",
+      "url": "https://github.com/twentyhq/twenty/pull/27345",
+      "status": "merged",
+      "date": "2026-10-08",
+      "closes": [
+        {
+          "number": 27344,
+          "title": "Create tool schemas mark non-nullable fields with a default (e.g. `position`) as required",
+          "filedByOwner": true
+        }
+      ]
+    },
+    {
+      "id": "twenty-pr-27310",
+      "project": "Twenty",
+      "kind": "pr",
+      "number": 27310,
+      "title": "fix(mcp): mark database read tools read-only in direct mode",
+      "url": "https://github.com/twentyhq/twenty/pull/27310",
+      "status": "merged",
+      "date": "2026-10-07",
+      "closes": [
+        {
+          "number": 27133,
+          "title": "MCP direct mode: read tools aren't annotated as read-only",
+          "filedByOwner": true
+        }
+      ]
+    },
+    {
+      "id": "twenty-issue-27230",
+      "project": "Twenty",
+      "kind": "issue",
+      "number": 27230,
+      "title": "isEmptyArray filter ignores its value and misses arrays cleared through the API",
+      "url": "https://github.com/twentyhq/twenty/issues/27230",
+      "status": "reported",
+      "date": "2026-10-05"
+    },
+    {
+      "id": "twenty-pr-26892",
+      "project": "Twenty",
+      "kind": "pr",
+      "number": 26892,
+      "title": "feat(mcp): add opt-in direct tool mode (?mode=direct)",
+      "url": "https://github.com/twentyhq/twenty/pull/26892",
+      "status": "merged",
+      "date": "2026-09-29",
+      "closes": [
+        {
+          "number": 26368,
+          "title": "MCP: large tool catalogs make agents spend extra calls on discovery",
+          "filedByOwner": false
+        }
+      ]
+    },
+    {
+      "id": "twenty-pr-26501",
+      "project": "Twenty",
+      "kind": "pr",
+      "number": 26501,
+      "title": "fix(mcp): add query search to get_tool_catalog, align guidance",
+      "url": "https://github.com/twentyhq/twenty/pull/26501",
+      "status": "closed",
+      "date": "2026-09-29"
+    },
+    {
+      "id": "twenty-pr-26396",
+      "project": "Twenty",
+      "kind": "pr",
+      "number": 26396,
+      "title": "feat: support configurable Microsoft OAuth tenant (#26391)",
+      "url": "https://github.com/twentyhq/twenty/pull/26396",
+      "status": "closed",
+      "date": "2026-09-23"
+    }
+  ]
+}

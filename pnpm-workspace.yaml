@@ -1,0 +1,5 @@
+allowBuilds:
+  # esbuild's install step selects its platform binary; Velite compiles content with it.
+  esbuild: true
+  sharp: false
+  unrs-resolver: false

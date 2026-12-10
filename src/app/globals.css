@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens (DESIGN.md, Phase 1, locked): pairing A (Schibsted Grotesk) + cobalt.
+ * Colour roles resolve per theme; components use the role names, never raw values.
+ */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: var(--font-schibsted), 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@theme {
+  /* Five sizes, fluid 360 -> 1440 px */
+  --text-display: clamp(2.5rem, 1.9rem + 2.67vw, 4.25rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-h2: clamp(1.75rem, 1.45rem + 1.33vw, 2.75rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.025em;
+  --text-statement: clamp(1.375rem, 1.17rem + 0.93vw, 2rem);
+  --text-statement--line-height: 1.28;
+  --text-statement--letter-spacing: -0.01em;
+  --text-body: clamp(1.0625rem, 1.02rem + 0.19vw, 1.1875rem);
+  --text-body--line-height: 1.6;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+
+  --radius-control: 3px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 120ms;
+  --duration-ui: 200ms;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --paper: #f5f4ef;
+  --surface: #ebe9e2;
+  --ink: #1a1915;
+  --ink-2: #4a473f;
+  --ink-3: #67635a;
+  --rule: #d3d0c6;
+  --accent: #2b44b5;
+  --on-accent: #ffffff;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #12110e;
+  --surface: #1d1c18;
+  --ink: #ece9e1;
+  --ink-2: #bbb7ac;
+  --ink-3: #959186;
+  --rule: #33312b;
+  --accent: #97a8ff;
+  --on-accent: #12110e;
+}
+
+/* No script (the head script sets data-theme): follow the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #12110e;
+    --surface: #1d1c18;
+    --ink: #ece9e1;
+    --ink-2: #bbb7ac;
+    --ink-3: #959186;
+    --rule: #33312b;
+    --accent: #97a8ff;
+    --on-accent: #12110e;
+  }
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    overflow-x: clip;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 1px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Frame: 1200 px measure, equal gutters 16 -> 48 px */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc(1200px + 2 * clamp(16px, 4vw, 48px));
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+/* 44 x 44 hit area for standalone links and controls */
+@utility hit-44 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Prose link: ink text, quiet underline that takes the accent on hover */
+@utility link-quiet {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--color-ink-3);
+  transition: text-decoration-color var(--duration-ui) var(--ease-out);
+  &:hover {
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+/* Theme toggle tooltip: mirrors the aria-label; after a beat on hover, at once on keyboard focus */
+@utility tooltip {
+  position: relative;
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    padding: 4px 8px;
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    opacity: 0;
+    transition: opacity var(--duration-press) var(--ease-out);
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 1;
+      transition-delay: 400ms;
+    }
+  }
+  &:focus-visible::after {
+    opacity: 1;
+    transition-delay: 0ms;
+  }
+}
+
+[data-theme='light'] .theme-icon-sun,
+[data-theme='dark'] .theme-icon-moon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
