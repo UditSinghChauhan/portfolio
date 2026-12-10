@@ -23,12 +23,15 @@ export const layoutRoles: Record<string, string> = {
   'main h1': 'ink',
   'footer p': 'ink',
   'footer a': 'ink',
+  '[data-mark="Found & fixed"]': 'accent',
+  '[data-mark="Proposed & built"]': 'ink-2',
 }
 
 /** The seven allowed accent uses that can appear in the layout. */
 export const accentAllowed = [
   'nav a[aria-current="page"]', // current-item underline
   'header svg rect', // monogram dot
+  '[data-mark="Found & fixed"]', // the only accent mark in the ledger
   '.link-quiet:hover', // link underline on hover
   ':focus-visible', // focus ring (outline is not inspected here, kept for completeness)
 ]

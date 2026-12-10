@@ -14,7 +14,8 @@
         {
           "number": 2239,
           "title": "Integration request: Square plugin",
-          "filedByOwner": true
+          "filedByOwner": true,
+          "kind": "proposal"
         }
       ]
     },
@@ -31,7 +32,8 @@
         {
           "number": 2222,
           "title": "Integration request: Mistral AI plugin",
-          "filedByOwner": true
+          "filedByOwner": true,
+          "kind": "proposal"
         }
       ]
     },
@@ -68,7 +70,8 @@
         {
           "number": 28820,
           "title": "Content nested under a checklist item becomes a code block when rich text markdown is written back (MCP/AI edits)",
-          "filedByOwner": true
+          "filedByOwner": true,
+          "kind": "bug"
         }
       ]
     },
@@ -209,7 +212,8 @@
         {
           "number": 27344,
           "title": "Create tool schemas mark non-nullable fields with a default (e.g. `position`) as required",
-          "filedByOwner": true
+          "filedByOwner": true,
+          "kind": "bug"
         }
       ]
     },
@@ -226,7 +230,8 @@
         {
           "number": 27133,
           "title": "MCP direct mode: read tools aren't annotated as read-only",
-          "filedByOwner": true
+          "filedByOwner": true,
+          "kind": "bug"
         }
       ]
     },
@@ -253,7 +258,8 @@
         {
           "number": 26368,
           "title": "MCP: large tool catalogs make agents spend extra calls on discovery",
-          "filedByOwner": false
+          "filedByOwner": false,
+          "kind": "bug"
         }
       ]
     },

@@ -1,4 +1,4 @@
-"""Build the OSS ledger seed from the GitHub API (read-only). Run in WSL: python3 -I oss-fetch.py > oss.json
+"""Build the OSS ledger from the GitHub API (read-only). Run: pnpm oss:refresh
 
 Items come from the Phase 0 record (checked 2026-11-24). Current state, title and dates are read live.
 Excluded on purpose: fencer-so/CommBank-Server #413 (Forage job simulation). Unpublished advisories are never listed.
@@ -16,6 +16,8 @@ ITEMS = {
 PROJECT = {"twentyhq/twenty": "Twenty", "corsairdev/corsair": "Corsair", "traceroot-ai/traceroot": "TraceRoot"}
 OWNER = "UditSinghChauhan"
 ADVISORIES = [("twentyhq/twenty", "GHSA-9pfj-h2fx-29hg")]
+# Issues the owner filed as proposals (not defects) and then built. Decided by the owner, not inferred from titles.
+PROPOSALS = {("corsairdev/corsair", 2239), ("corsairdev/corsair", 2222)}
 
 
 def gh(path):
@@ -29,7 +31,9 @@ def closing_refs(repo, n):
          'closingIssuesReferences(first:10) { nodes { number title author { login } } } } } }') % (owner, name, n)
     out = subprocess.run(["gh", "api", "graphql", "-f", f"query={q}"], check=True, capture_output=True, text=True).stdout
     nodes = json.loads(out)["data"]["repository"]["pullRequest"]["closingIssuesReferences"]["nodes"]
-    return [{"number": x["number"], "title": x["title"], "filedByOwner": (x.get("author") or {}).get("login") == OWNER} for x in nodes]
+    return [{"number": x["number"], "title": x["title"],
+             "filedByOwner": (x.get("author") or {}).get("login") == OWNER,
+             "kind": "proposal" if (repo, x["number"]) in PROPOSALS else "bug"} for x in nodes]
 
 
 def nao_repo():

@@ -53,6 +53,8 @@ const closesRef = s.object({
   number: s.number().int().positive(),
   title: s.string(),
   filedByOwner: s.boolean(),
+  // bug: a defect the owner found; proposal: a feature the owner proposed. Set by the owner, never inferred.
+  kind: s.enum(['bug', 'proposal']),
 })
 
 const ossEntry = s
