@@ -33,6 +33,13 @@ export function typeset(text: string): string {
   return tie(groupThousands(text))
 }
 
+const smallCounts = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+/** A count in running prose: spelled out under ten ("seven pull requests"), digits from 10. */
+export function countWord(n: number): string {
+  return Number.isInteger(n) && n >= 0 && n < 10 ? smallCounts[n]! : String(n)
+}
+
 /** "a credited" -> "a credited": a short article never ends a line before the word it introduces. */
 export function tieLeadingArticle(text: string): string {
   return text.replace(/^(a|an|A|An) /, `$1${NBSP}`)

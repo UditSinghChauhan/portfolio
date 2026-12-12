@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { proofLine, proofText } from '@/lib/proof-line'
 import { rehypeTie } from '@/lib/rehype-tie'
 import { formatDay } from '@/lib/format'
-import { NBSP, groupThousands, tie, typeset } from '@/lib/typography'
+import { NBSP, countWord, groupThousands, tie, typeset } from '@/lib/typography'
 
 const show = (s: string) => s.replaceAll(NBSP, '~')
 
@@ -78,6 +78,19 @@ describe('groupThousands', () => {
   })
   it('runs before the ties, so a grouped count still keeps its word', () => {
     expect(show(typeset('e.g. 1000 saved as 100'))).toBe('e.g. 1,000~saved as 100')
+  })
+})
+
+describe('countWord', () => {
+  it.each([
+    [0, 'zero'],
+    [3, 'three'],
+    [7, 'seven'],
+    [9, 'nine'],
+    [10, '10'],
+    [12, '12'],
+  ])('%i -> %s', (n, word) => {
+    expect(countWord(n)).toBe(word)
   })
 })
 

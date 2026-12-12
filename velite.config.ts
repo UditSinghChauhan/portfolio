@@ -44,6 +44,14 @@ const projects = defineCollection({
     tier: s.enum(['featured', 'more']),
     order: s.number().int().min(1),
     stack: s.array(s.string()).default([]),
+    // A short status line shown in a listing instead of the stack ("Research, in progress"). No middle dots.
+    meta: s
+      .string()
+      .min(2)
+      .max(60)
+      .regex(/^[^·]*$/)
+      .transform(typeset)
+      .optional(),
     role: s.string().transform(typeset).optional(),
     repo: s.string().url().optional(),
     demo: s.string().url().optional(),
