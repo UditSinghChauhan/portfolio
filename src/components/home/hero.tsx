@@ -23,11 +23,11 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-name"
-      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 pt-4 md:grid-cols-12 md:gap-x-6 md:pt-10"
+      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 pt-3 md:grid-cols-12 md:gap-x-6 md:pt-6"
     >
       <div
         data-hero-status
-        className="col-span-2 row-start-1 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 md:col-span-8 md:mb-7"
+        className="col-span-2 row-start-1 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 md:col-span-8 md:mb-4"
       >
         <p data-availability className="pill text-ink">
           <span className="live-dot" aria-hidden="true" />
@@ -57,8 +57,8 @@ export function Hero() {
         />
       </figure>
       <div data-hero-body className="col-span-2 row-start-3 md:col-span-8">
-        <p className="mt-4 max-w-[22em] text-statement md:mt-5">{site.positioning}</p>
-        <p className="mt-4 max-w-[36em] text-ink-2 md:mt-5">
+        <p className="mt-3 max-w-[22em] text-statement md:mt-4">{site.positioning}</p>
+        <p className="mt-3 max-w-[36em] text-ink-2 md:mt-4">
           {/* A link into a case study that has no page in this build (a draft in production) stays text. */}
           {proofLine(merged).map((part, i) =>
             typeof part === 'string' || !workPathLive(part.href) ? (
@@ -70,7 +70,7 @@ export function Hero() {
             ),
           )}
         </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-8">
+        <div className="mt-4 flex flex-wrap items-center gap-3 md:mt-6">
           <Link href="/work" className="group btn btn-primary">
             View work
             <svg
@@ -95,7 +95,7 @@ export function Hero() {
         {/* The address stays visible (a recruiter sees what they copy); profiles sit beside it, quietly. */}
         <ul
           data-hero-contact
-          className="mt-2 flex flex-wrap items-center gap-x-4 text-small md:mt-3 md:gap-x-5"
+          className="mt-1 flex flex-wrap items-center gap-x-4 text-small md:mt-2 md:gap-x-5"
         >
           <li>
             <a href={`mailto:${site.email}`} className="hit-44 justify-start text-ink-2 link-quiet">

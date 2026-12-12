@@ -37,7 +37,7 @@ One family, Schibsted Grotesk (400, 600), with JetBrains Mono for code only. A g
 
 | Token       | Size (360 → 1440 px)  | Line height | Tracking | Use                     |
 | ----------- | --------------------- | ----------- | -------- | ----------------------- |
-| `display`   | 44 → 80 px            | 0.98        | -0.045em | The name, once          |
+| `display`   | 44 → 72 px            | 0.98        | -0.045em | The name, once          |
 | `title`     | 36 → 56 px            | 1.02        | -0.035em | Inner page titles       |
 | `h2`        | 28 → 44 px            | 1.08        | -0.03em  | Section headings        |
 | `statement` | 22 → 32 px            | 1.25        | -0.015em | Positioning, card names |

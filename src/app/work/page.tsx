@@ -25,7 +25,7 @@ function ProjectList({ items, label }: { items: Project[]; label: string }) {
                   live demo instead. */}
               <h2 className="text-statement font-semibold">
                 {hasPage(p) ? (
-                  <Link href={`/work/${p.slug}`} className="-my-2 inline-block py-2 link-quiet">
+                  <Link href={`/work/${p.slug}`} className="-my-2.5 inline-block py-2.5 link-quiet">
                     {p.title}
                   </Link>
                 ) : (

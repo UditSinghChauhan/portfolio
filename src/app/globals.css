@@ -26,7 +26,7 @@
 
 @theme {
   /* Type scale, fluid 360 -> 1440 px */
-  --text-display: clamp(2.75rem, 1.83rem + 4.07vw, 5rem);
+  --text-display: clamp(2.75rem, 1.83rem + 4.07vw, 4.5rem);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.045em;
   --text-title: clamp(2.25rem, 1.84rem + 1.85vw, 3.5rem);
