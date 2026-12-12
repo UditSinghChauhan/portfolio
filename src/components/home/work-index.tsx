@@ -10,9 +10,9 @@ import { featuredProjects } from '@/lib/content'
 export function WorkIndex() {
   return (
     // After the hero the gap is 56 px on desktop, so "Selected work" peeks above the fold at 1366 x 650; it
-    // still exceeds every gap inside a section (largest: 48 px, heading to list).
+    // still exceeds every gap inside a section (largest: heading to list, 40 px plus the heading's leading).
     <section aria-labelledby="work-title" className="section-gap md:mt-14">
-      <div className="mb-8 flex flex-col gap-2 md:mb-12 md:flex-row md:items-baseline md:justify-between">
+      <div className="mb-8 flex flex-col gap-2 md:mb-10 md:flex-row md:items-baseline md:justify-between">
         <h2 id="work-title" className="text-h2 font-semibold">
           Selected work
         </h2>
