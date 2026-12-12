@@ -25,10 +25,11 @@ const spanClass: Record<CardSpan, string> = {
   narrow: 'md:col-span-5',
   full: 'md:col-span-12',
 }
+// On a phone the frame is the card minus its 32 px left inset, bleeding to the right edge: about 86vw.
 const shotSizes: Record<CardSpan, string> = {
-  wide: '(min-width: 1296px) 660px, (min-width: 768px) 54vw, 92vw',
-  narrow: '(min-width: 1296px) 460px, (min-width: 768px) 38vw, 92vw',
-  full: '(min-width: 1296px) 1140px, 92vw',
+  wide: '(min-width: 1296px) 660px, (min-width: 768px) 54vw, 86vw',
+  narrow: '(min-width: 1296px) 460px, (min-width: 768px) 38vw, 86vw',
+  full: '(min-width: 1296px) 1140px, 86vw',
 }
 
 /**
@@ -93,7 +94,7 @@ export function ProjectCard({
               alt=""
               fill
               sizes={shotSizes[span]}
-              quality={70}
+              quality={55}
               preload={priority}
               className={`object-cover object-top-left ${shot.dark ? 'dark:hidden' : ''}`}
             />
@@ -103,7 +104,7 @@ export function ProjectCard({
                 alt=""
                 fill
                 sizes={shotSizes[span]}
-                quality={70}
+                quality={55}
                 className="hidden object-cover object-top-left dark:block"
               />
             ) : null}
