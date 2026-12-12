@@ -120,7 +120,10 @@ export function ProjectCard({
   )
   const frame = 'card px-6 pt-6 md:px-8 md:pt-8'
   return (
-    <li data-project={p.slug} className={`${reveal ? 'reveal' : ''}${spanClass[span]}`}>
+    <li
+      data-project={p.slug}
+      className={[reveal && 'reveal', spanClass[span]].filter(Boolean).join(' ')}
+    >
       {published ? (
         <Link href={`/work/${p.slug}`} data-row={index} className={`${frame} card-link`}>
           {body}
