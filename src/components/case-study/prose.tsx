@@ -58,7 +58,7 @@ export const proseComponents = {
   ),
   a: (props: ComponentProps<'a'>) => <a {...props} className="link-quiet" />,
   code: (props: ComponentProps<'code'>) => (
-    <code {...props} className="rounded-[3px] bg-surface px-[0.3em] py-[0.1em] text-[0.875em]" />
+    <code {...props} className="rounded-md bg-surface px-[0.3em] py-[0.1em] text-[0.875em]" />
   ),
   Note,
   Figure,

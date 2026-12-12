@@ -39,8 +39,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Next 16 serves only allow-listed qualities; 70 keeps the hero portrait (the LCP image) light.
-  images: { formats: ['image/avif', 'image/webp'], qualities: [70, 75] },
+  // Next 16 serves only allow-listed qualities; 70 keeps the hero portrait (the LCP image) light, and 55 the
+  // project-card screenshots (UI captures hold up at 55 in AVIF, and the first one is the LCP image on /work).
+  images: { formats: ['image/avif', 'image/webp'], qualities: [55, 70, 75] },
   turbopack: {
     rules: {
       '*.css': {

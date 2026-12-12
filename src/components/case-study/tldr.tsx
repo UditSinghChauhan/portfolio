@@ -24,7 +24,7 @@ export function CaseStudyTldr({ project, tldr }: { project: Project; tldr: Tldr 
   return (
     <dl
       data-tldr
-      className="bg-surface p-5 md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 md:p-8 lg:max-w-[47rem]"
+      className="rounded-card bg-surface p-5 shadow-[inset_0_0_0_1px_var(--ring)] md:grid md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-6 md:gap-y-4 md:p-8 lg:max-w-[47rem]"
     >
       {rows.map(([label, text]) => (
         <div key={label} className={pair}>

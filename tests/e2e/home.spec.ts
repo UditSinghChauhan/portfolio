@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Locator } from '@playwright/test'
 
 // Realistic visible heights: browser chrome removed (gate decisions, Phases 1 and 3). Phones use real
@@ -133,6 +134,8 @@ test('the portrait renders at 320 x 400 CSS px on desktop from the hero source',
   const box = await img.boundingBox()
   expect(Math.round(box!.width)).toBe(320)
   expect(Math.round(box!.height)).toBe(400)
+  // Card radius (DESIGN.md, Radius and depth).
+  expect(await img.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('24px')
   const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc)
   expect(src).toContain('hero.')
   expect(src).not.toContain('hero-small')
@@ -162,7 +165,7 @@ test.describe('on a phone', () => {
     expect(box!.y + box!.height).toBeLessThan(660)
     const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc)
     expect(src).toContain('hero-small')
-    expect(await img.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('0px')
+    expect(await img.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('12px')
   })
 
   test('work rows show an arrow without hover, and "All work" is the last row', async ({
@@ -179,21 +182,79 @@ test.describe('on a phone', () => {
   })
 })
 
-test('the work preview follows hover and focus, and shows the first project by default', async ({
+test('availability is the first thing in the hero, in a status pill above the name', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  const opacity = (i: number) =>
-    page.locator(`[data-preview="${i}"]`).evaluate((el) => getComputedStyle(el).opacity)
-  await expect.poll(() => opacity(0)).toBe('1')
-  await page.locator('[data-row="2"]').hover()
-  await expect.poll(() => opacity(2)).toBe('1')
-  await expect.poll(() => opacity(0)).toBe('0')
-  await page.mouse.move(0, 0)
-  await page.locator('[data-row="3"]').focus()
-  await expect.poll(() => opacity(3)).toBe('1')
+  const pill = page.locator('[data-availability]')
+  await expect(pill).toHaveText('Open to SDE internships now and full-time roles from 2027')
+  await expect(page.locator('[data-location]')).toHaveText('India, remote or relocation')
+  const pillBox = (await pill.boundingBox())!
+  const nameBox = (await page.locator('#hero-name').boundingBox())!
+  expect(pillBox.y + pillBox.height).toBeLessThanOrEqual(nameBox.y)
+})
+
+for (const [label, size] of [
+  ['desktop', { width: 1440, height: 900 }],
+  ['phone', { width: 390, height: 844 }],
+] as const) {
+  test(`every featured project is a card with its real screenshot (${label})`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    const cards = page.locator('[aria-labelledby="work-title"] [data-project]')
+    await expect(cards).toHaveCount(4)
+    for (const card of await cards.all()) {
+      const slug = await card.getAttribute('data-project')
+      // The whole card is one link to its case study (drafts are shown outside production).
+      const links = card.locator('a')
+      await expect(links, slug!).toHaveCount(1)
+      await expect(links).toHaveAttribute('href', `/work/${slug}`)
+      const shot = card.locator('[data-shot] img').filter({ visible: true })
+      await expect(shot, slug!).toHaveCount(1)
+      const box = (await shot.boundingBox())!
+      expect(box.width, slug!).toBeGreaterThan(size.width < 768 ? 250 : 380)
+    }
+  })
+}
+
+test('the bento alternates 7 + 5, then 5 + 7, on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const widths = await page
+    .locator('[aria-labelledby="work-title"] [data-project]')
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)))
+  expect(widths[0]).toBeGreaterThan(widths[1]!)
+  expect(widths[2]).toBeLessThan(widths[3]!)
+  expect(widths[0]).toBe(widths[3])
+})
+
+test('the stat strip counts merged PRs, projects and advisories from the ledger', async ({
+  page,
+}) => {
+  type Entry = { kind: string; status: string; project: string }
+  const { entries } = JSON.parse(readFileSync('content/oss.json', 'utf8')) as { entries: Entry[] }
+  const merged = entries.filter((e) => e.kind === 'pr' && e.status === 'merged')
+  const expected = [
+    merged.length,
+    new Set(merged.map((e) => e.project)).size,
+    entries.filter((e) => e.kind === 'advisory' && e.status === 'published').length,
+  ]
+  await page.goto('/')
+  const stats = page.locator('[data-oss-stats] > div')
+  await expect(stats).toHaveCount(3)
+  await expect(stats.nth(0)).toContainText('Pull requests merged')
+  for (const [i, n] of expected.entries()) {
+    await expect(stats.nth(i).locator('dd')).toHaveText(String(n))
+  }
+})
+
+test('the header stays on screen while the page scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.mouse.wheel(0, 1600)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
+  const box = (await page.getByRole('banner').boundingBox())!
+  expect(box.y).toBe(0)
 })
 
 test('the home ledger lists merged pull requests only, with star counts from the data', async ({

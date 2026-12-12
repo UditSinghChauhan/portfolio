@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { bentoSpan } from '@/lib/bento'
 import { commitDay } from '@/lib/site-day'
 import {
   allProjects,
@@ -60,8 +61,13 @@ describe('projects', () => {
     ])
   })
 
-  it('keeps the featured list within the six preview rules in globals.css', () => {
-    expect(featuredProjects.length).toBeLessThanOrEqual(6)
+  it('lays the featured cards out as a bento: 7 + 5, then 5 + 7, an odd card out full width', () => {
+    const spans = (n: number) => Array.from({ length: n }, (_, i) => bentoSpan(i, n))
+    expect(spans(4)).toEqual(['wide', 'narrow', 'narrow', 'wide'])
+    expect(spans(3)).toEqual(['wide', 'narrow', 'full'])
+    expect(spans(1)).toEqual(['full'])
+    // Each row of two adds up to the 12-column grid.
+    expect(spans(featuredProjects.length).filter((s) => s === 'full').length).toBeLessThanOrEqual(1)
   })
 
   it('has unique slugs', () => {

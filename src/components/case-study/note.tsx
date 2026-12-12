@@ -33,7 +33,7 @@ export function Note({ n, lead, source, href, children }: NoteProps) {
         id={`note-${n}`}
         role="note"
         data-note
-        className="my-3 block scroll-mt-24 bg-surface px-4 py-3 text-small text-ink-2 xl:float-right xl:clear-right xl:mt-[0.15em] xl:-mr-96 xl:mb-4 xl:w-80 xl:bg-transparent xl:p-0"
+        className="my-3 block scroll-mt-24 rounded-2xl bg-surface px-4 py-3 text-small text-ink-2 xl:float-right xl:clear-right xl:mt-[0.15em] xl:-mr-96 xl:mb-4 xl:w-80 xl:bg-transparent xl:p-0"
       >
         <span data-note-num className="mr-[0.35em] font-semibold text-ink-2">
           {n}

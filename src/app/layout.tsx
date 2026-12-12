@@ -45,8 +45,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f4ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#12110e' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfbfc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
   ],
 }
 
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a
           href="#main"
-          className="absolute -top-24 left-4 z-10 bg-ink px-3 py-2 text-small text-paper focus:top-2"
+          className="absolute -top-24 left-4 z-30 rounded-control bg-ink px-4 py-2 text-small text-paper focus:top-2"
         >
           Skip to content
         </a>

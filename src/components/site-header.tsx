@@ -6,7 +6,7 @@ import { ThemeToggle } from './theme-toggle'
 
 export function SiteHeader() {
   return (
-    <header className="py-2 md:py-4">
+    <header className="site-header py-1.5 md:py-2.5">
       <div className="container-page flex items-center justify-between gap-2 md:gap-6">
         <Link
           href="/"

@@ -6,6 +6,24 @@ import { formatDay, formatMonth } from '@/lib/format'
 // The home page shows merged work only (Phase 0); /oss holds the complete record.
 const merged = ossEntries.filter((e) => e.kind === 'pr' && e.status === 'merged')
 
+// The stat strip (DESIGN.md, Components): every figure is counted from the ledger, never typed.
+const advisories = ossEntries.filter((e) => e.kind === 'advisory' && e.status === 'published')
+const mergedInto = new Set(merged.map((e) => e.project))
+const stats = [
+  {
+    value: merged.length,
+    label: merged.length === 1 ? 'Pull request merged' : 'Pull requests merged',
+  },
+  {
+    value: mergedInto.size,
+    label: mergedInto.size === 1 ? 'Project with merged PRs' : 'Projects with merged PRs',
+  },
+  {
+    value: advisories.length,
+    label: advisories.length === 1 ? 'Credited security advisory' : 'Credited security advisories',
+  },
+]
+
 export function OssLedger() {
   return (
     <section aria-labelledby="oss-title" className="section-gap">
@@ -32,6 +50,21 @@ export function OssLedger() {
           Full record, with issues and the advisory
         </Link>
       </div>
+      {/* Label first in the DOM (dt, then dd), so the text reads "Pull requests merged 7", never a number
+          breaking from its word; the figure is drawn above its label. */}
+      <dl data-oss-stats className="mb-10 grid grid-cols-3 gap-3 md:mb-14 md:gap-6">
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            className="flex reveal flex-col-reverse justify-end gap-1 rounded-card bg-surface p-4 shadow-[inset_0_0_0_1px_var(--ring)] md:gap-2 md:p-7"
+          >
+            <dt className="text-small text-ink-2 max-md:text-[0.8125rem] max-md:leading-snug">
+              {s.label}
+            </dt>
+            <dd className="text-h2 font-semibold tabular-nums">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
       <ol className="border-t border-rule">
         {merged.map((e) => {
           const note = closesNote(e)
