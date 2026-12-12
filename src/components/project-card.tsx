@@ -42,11 +42,15 @@ export function ProjectCard({
   index,
   span,
   headingLevel = 3,
+  priority = false,
 }: {
   project: Project
   index: number
   span: CardSpan
   headingLevel?: 2 | 3
+  /** The card whose screenshot is in the first viewport (the first on /work): its light shot is the LCP
+   * image on phones, so it loads eagerly at high priority instead of lazily. */
+  priority?: boolean
 }) {
   const published = hasPage(p)
   const meta = projectMeta(p)
@@ -90,6 +94,7 @@ export function ProjectCard({
               fill
               sizes={shotSizes[span]}
               quality={70}
+              preload={priority}
               className={`object-cover object-top-left ${shot.dark ? 'dark:hidden' : ''}`}
             />
             {shot.dark ? (
