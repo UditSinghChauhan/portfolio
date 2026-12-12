@@ -60,6 +60,7 @@ export default function WorkPage() {
               span={bentoSpan(i, featuredProjects.length)}
               headingLevel={2}
               priority={i === 0}
+              reveal={i >= 2}
             />
           ))}
         </ul>

@@ -44,6 +44,7 @@ export function ProjectCard({
   span,
   headingLevel = 3,
   priority = false,
+  reveal = true,
 }: {
   project: Project
   index: number
@@ -52,6 +53,8 @@ export function ProjectCard({
   /** The card whose screenshot is in the first viewport (the first on /work): its light shot is the LCP
    * image on phones, so it loads eagerly at high priority instead of lazily. */
   priority?: boolean
+  /** Rise into place on scroll. Off for cards already in the first viewport, which never animate on load. */
+  reveal?: boolean
 }) {
   const published = hasPage(p)
   const meta = projectMeta(p)
@@ -117,7 +120,7 @@ export function ProjectCard({
   )
   const frame = 'card px-6 pt-6 md:px-8 md:pt-8'
   return (
-    <li data-project={p.slug} className={`reveal ${spanClass[span]}`}>
+    <li data-project={p.slug} className={`${reveal ? 'reveal' : ''}${spanClass[span]}`}>
       {published ? (
         <Link href={`/work/${p.slug}`} data-row={index} className={`${frame} card-link`}>
           {body}
