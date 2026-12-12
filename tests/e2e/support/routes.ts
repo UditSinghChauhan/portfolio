@@ -32,18 +32,21 @@ export const layoutRoles: Record<string, string> = {
   '[data-footer-updated]': 'ink-3',
   '[data-mark="Found & fixed"]': 'accent',
   '[data-mark="Proposed & built"]': 'ink-2',
-  // Home hero hierarchy (DESIGN.md): name and positioning in ink, proof and availability in ink-2
-  // (availability moved from ink-3 at the Phase 3 gate).
+  // Home hero hierarchy (DESIGN.md): availability first, in the status pill (ink) with the location in
+  // ink-3; then name and positioning in ink, proof in ink-2.
+  '[data-availability]': 'ink',
+  '[data-location]': 'ink-3',
   '[data-hero-body] > p:nth-of-type(1)': 'ink',
   '[data-hero-body] > p:nth-of-type(2)': 'ink-2',
   '[data-hero-body] > p:nth-of-type(2) a': 'ink-2',
-  '[data-hero-body] > p:nth-of-type(3) span': 'ink-2',
   'a[href^="mailto:"]': 'ink-2',
   '[data-hero-contact] a:not([href^="mailto:"])': 'ink-2',
   '.btn-primary': 'on-accent',
   '.btn-secondary': 'ink',
-  // Home work index, ledger and Now
+  // Home work cards, ledger stats, ledger and Now
   '[data-row] h3': 'ink',
+  '[data-oss-stats] dt': 'ink-2',
+  '[data-oss-stats] dd': 'ink',
   '[data-row-arrow]': 'ink-2',
   '[data-oss-context]': 'ink-2',
   '[data-row] > p:nth-of-type(1)': 'ink-2',
@@ -51,7 +54,6 @@ export const layoutRoles: Record<string, string> = {
   // About: the bio in ink, its links in ink (underlined, quiet).
   '[data-bio] p': 'ink',
   '[data-bio] a': 'ink',
-  '[data-preview] figcaption': 'ink-3',
   '[aria-labelledby="oss-title"] time': 'ink-3',
   '[aria-labelledby="now-title"] li': 'ink',
   // Case study (DESIGN.md, Components): TL;DR terms quiet, text in ink, the wake note in ink-3; margin notes

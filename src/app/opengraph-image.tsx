@@ -23,8 +23,8 @@ export default function OpengraphImage() {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '72px 80px 64px',
-        background: '#f5f4ef',
-        color: '#1a1915',
+        background: '#fbfbfc',
+        color: '#111114',
         fontFamily: 'Schibsted Grotesk',
       }}
     >
@@ -32,26 +32,26 @@ export default function OpengraphImage() {
         <path
           d="M8 8.5V17a5.5 5.5 0 0 0 11 0M19 8.5V23.5"
           fill="none"
-          stroke="#1a1915"
+          stroke="#111114"
           strokeWidth="3.5"
         />
-        <rect x="22.5" y="19.5" width="4" height="4" fill="#2b44b5" />
+        <rect x="22.5" y="19.5" width="4" height="4" fill="#0a5bd6" />
       </svg>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ fontSize: 88, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1 }}>
           {site.name}
         </div>
         <div
-          style={{ marginTop: 28, fontSize: 36, lineHeight: 1.25, color: '#4a473f', maxWidth: 820 }}
+          style={{ marginTop: 28, fontSize: 36, lineHeight: 1.25, color: '#46464e', maxWidth: 820 }}
         >
           {site.positioning}
         </div>
       </div>
       <div
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 22, color: '#67635a' }}
+        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 22, color: '#6a6a73' }}
       >
         <span>{featuredProjects.map((p) => p.title).join(', ')}</span>
-        <span style={{ color: '#4a473f', fontWeight: 600 }}>{siteUrl().host}</span>
+        <span style={{ color: '#46464e', fontWeight: 600 }}>{siteUrl().host}</span>
       </div>
     </div>,
     {

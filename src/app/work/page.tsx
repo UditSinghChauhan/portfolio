@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeading } from '@/components/page-heading'
+import { ProjectCard } from '@/components/project-card'
 import { ProjectLinks, projectMeta } from '@/components/project-links'
+import { bentoSpan } from '@/lib/bento'
 import { featuredProjects, hasPage, moreProjects, type Project } from '@/lib/content'
 
 export const metadata: Metadata = {
@@ -48,8 +50,20 @@ export default function WorkPage() {
         title="Work"
         lead="Selected projects. Each links to its code, and to a full case study once it's published."
       />
-      <ProjectList items={featuredProjects} label="Selected work" />
-      <h2 className="mt-16 mb-6 text-statement font-semibold">More work</h2>
+      <section aria-label="Selected work">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
+          {featuredProjects.map((p, i) => (
+            <ProjectCard
+              key={p.slug}
+              project={p}
+              index={i}
+              span={bentoSpan(i, featuredProjects.length)}
+              headingLevel={2}
+            />
+          ))}
+        </ul>
+      </section>
+      <h2 className="mt-20 mb-6 text-h2 font-semibold md:mt-28">More work</h2>
       <ProjectList items={moreProjects} label="More work" />
     </>
   )

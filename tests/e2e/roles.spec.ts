@@ -37,7 +37,7 @@ for (const theme of ['light', 'dark'] as const) {
         expect(result.failures, `${route} (${result.checked} role checks)`).toEqual([])
       }
       // Every role selector must match somewhere, or the table has a typo. Checked at desktop only:
-      // some elements (the work preview) are hidden on phones by design.
+      // some elements (the header's theme toggle) are hidden on phones by design.
       if (vp === 'desktop') {
         expect(Object.keys(layoutRoles).filter((s) => !seen.has(s))).toEqual([])
       }
