@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeading } from '@/components/page-heading'
+import { ProjectLinks, projectMeta } from '@/components/project-links'
 import { featuredProjects, hasPage, moreProjects, type Project } from '@/lib/content'
 
 export const metadata: Metadata = {
@@ -13,23 +14,27 @@ function ProjectList({ items, label }: { items: Project[]; label: string }) {
   return (
     <section aria-label={label} className="border-t border-rule">
       <ul>
-        {items.map((p) => (
-          <li key={p.slug} className="border-b border-rule py-6">
-            <h2 className="text-statement font-semibold">
-              {hasPage(p) ? (
-                <Link href={`/work/${p.slug}`} className="-my-2 inline-block py-2 link-quiet">
-                  {p.title}
-                </Link>
-              ) : (
-                p.title
-              )}
-            </h2>
-            <p className="mt-2 max-w-[40em] text-ink-2">{p.summary}</p>
-            {p.stack.length > 0 ? (
-              <p className="mt-2 text-small text-ink-3">{p.stack.join(', ')}</p>
-            ) : null}
-          </li>
-        ))}
+        {items.map((p) => {
+          const meta = projectMeta(p)
+          return (
+            <li key={p.slug} data-project={p.slug} className="border-b border-rule py-6">
+              {/* Only a published case study gets the title link; a draft in production shows its code and
+                  live demo instead. */}
+              <h2 className="text-statement font-semibold">
+                {hasPage(p) ? (
+                  <Link href={`/work/${p.slug}`} className="-my-2 inline-block py-2 link-quiet">
+                    {p.title}
+                  </Link>
+                ) : (
+                  p.title
+                )}
+              </h2>
+              <p className="mt-2 max-w-[40em] text-ink-2">{p.summary}</p>
+              {meta ? <p className="mt-2 text-small text-ink-3">{meta}</p> : null}
+              {hasPage(p) ? null : <ProjectLinks project={p} />}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

@@ -46,8 +46,11 @@ export const layoutRoles: Record<string, string> = {
   '[data-row] h3': 'ink',
   '[data-row-arrow]': 'ink-2',
   '[data-oss-context]': 'ink-2',
-  '[data-row] p:nth-of-type(1)': 'ink-2',
-  '[data-row] p:nth-of-type(2)': 'ink-3',
+  '[data-row] > p:nth-of-type(1)': 'ink-2',
+  '[data-row] > p:nth-of-type(2)': 'ink-3',
+  // About: the bio in ink, its links in ink (underlined, quiet).
+  '[data-bio] p': 'ink',
+  '[data-bio] a': 'ink',
   '[data-preview] figcaption': 'ink-3',
   '[aria-labelledby="oss-title"] time': 'ink-3',
   '[aria-labelledby="now-title"] li': 'ink',

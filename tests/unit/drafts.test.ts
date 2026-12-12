@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { findTodos } from '../../scripts/check-published.mjs'
+import { projectMeta } from '@/components/project-links'
 import { allProjects, draftsShown, getProject, hasPage, workPathLive } from '@/lib/content'
 
 describe('drafts', () => {
@@ -28,6 +29,33 @@ describe('drafts', () => {
     expect(workPathLive('/work/marketlab#durable-by-replay')).toBe(true)
     expect(workPathLive('/work/no-such-project')).toBe(false)
     expect(workPathLive('/oss#merged')).toBe(true)
+  })
+})
+
+describe('listing rows', () => {
+  it('show a status line instead of the stack when there is one', () => {
+    expect(projectMeta({ meta: 'Research, in progress', stack: ['Python'] })).toBe(
+      'Research, in progress',
+    )
+    expect(projectMeta({ meta: undefined, stack: ['TypeScript', 'Fastify'] })).toBe(
+      'TypeScript, Fastify',
+    )
+    expect(projectMeta({ meta: undefined, stack: [] })).toBeNull()
+  })
+
+  it('give DevAgent its approved title, status line and summary, and keep it a draft', () => {
+    const p = allProjects.find((x) => x.slug === 'devagent')!
+    expect(p.title).toBe('DevAgent')
+    expect(p.meta).toBe('Research, in progress')
+    expect(p.summary.replaceAll(' ', ' ')).toBe(
+      'A controlled study of how coding agents use memory, now being extended into an agent for real ' +
+        'GitHub issues that accepts a fix only when a test reproducing the bug goes from failing to passing.',
+    )
+    expect(p.draft).toBe(true)
+  })
+
+  it('never carry a middle dot in a summary or status line', () => {
+    for (const p of allProjects) expect(`${p.summary} ${p.meta ?? ''}`).not.toContain('·')
   })
 })
 

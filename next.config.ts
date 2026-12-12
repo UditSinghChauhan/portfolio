@@ -31,6 +31,9 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // CI also builds the site as Vercel production does (VERCEL_ENV=production, drafts left out) into its own
+  // folder, so the production-mode e2e tests and the normal build can sit side by side.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Read once at build: the footer's "Last updated" is never typed by hand (src/lib/content.ts).
   env: { SITE_SOURCE_DAY: buildSourceDay() },
   cacheComponents: true,

@@ -6,6 +6,7 @@ import careerradar from '@/assets/work/careerradar.png'
 import marketlab from '@/assets/work/marketlab.png'
 import scoutDark from '@/assets/work/scout-dark.png'
 import scoutLight from '@/assets/work/scout-light.png'
+import { ProjectLinks, projectMeta } from '@/components/project-links'
 import { featuredProjects, hasPage } from '@/lib/content'
 
 type Preview = { light: StaticImageData; dark?: StaticImageData; caption: string }
@@ -41,6 +42,8 @@ export function WorkIndex() {
       <div className="work-index grid grid-cols-1 items-start gap-x-6 md:grid-cols-12">
         <ul className="border-t border-rule md:col-span-7">
           {featuredProjects.map((p, i) => {
+            const published = hasPage(p)
+            const meta = projectMeta(p)
             const body = (
               <>
                 {/* The arrow says "this opens" without hover; the accent underline still marks hover and focus. */}
@@ -48,7 +51,7 @@ export function WorkIndex() {
                   <span className="underline decoration-transparent decoration-2 underline-offset-[0.18em] transition-[text-decoration-color] duration-(--duration-ui) ease-(--ease-out) group-hover:decoration-accent group-focus-visible:decoration-accent">
                     {p.title}
                   </span>
-                  {hasPage(p) ? (
+                  {published ? (
                     <span
                       aria-hidden="true"
                       data-row-arrow
@@ -59,21 +62,21 @@ export function WorkIndex() {
                   ) : null}
                 </h3>
                 <p className="mt-2 max-w-[40em] text-ink-2">{p.summary}</p>
-                {p.stack.length > 0 ? (
-                  <p className="mt-2 text-small text-ink-3">{p.stack.join(', ')}</p>
-                ) : null}
+                {meta ? <p className="mt-2 text-small text-ink-3">{meta}</p> : null}
               </>
             )
             return (
-              <li key={p.slug} className="border-b border-rule">
-                {/* A draft in a production build has no page: the row names it but does not link. */}
-                {hasPage(p) ? (
+              <li key={p.slug} data-project={p.slug} className="border-b border-rule">
+                {/* The arrow and the row link promise a case study, so only a published one gets them; a draft
+                    in a production build shows its code and live demo instead. */}
+                {published ? (
                   <Link href={`/work/${p.slug}`} data-row={i} className="group block py-6">
                     {body}
                   </Link>
                 ) : (
                   <div data-row={i} className="block py-6">
                     {body}
+                    <ProjectLinks project={p} />
                   </div>
                 )}
               </li>

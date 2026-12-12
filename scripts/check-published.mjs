@@ -31,7 +31,7 @@ export function findTodos(dir) {
 }
 
 function main() {
-  const dir = '.next/server/app'
+  const dir = join(process.env.NEXT_DIST_DIR || '.next', 'server', 'app')
   const production = process.env.VERCEL_ENV === 'production'
   const hits = findTodos(dir)
   if (hits.length === 0) {
