@@ -1,7 +1,8 @@
 import * as runtime from 'react/jsx-runtime'
 import type { ComponentType } from 'react'
 
-type MdxProps = { components?: Record<string, ComponentType> }
+// `never` props: any component fits, each typed for the props its MDX passes.
+type MdxProps = { components?: Record<string, ComponentType<never>> }
 
 /**
  * Renders Velite-compiled MDX. The code is our own build output (content/ compiled by Velite at build time),

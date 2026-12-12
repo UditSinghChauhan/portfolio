@@ -1,10 +1,8 @@
 import type { NextConfig } from 'next'
 import { buildSourceDay } from './src/lib/site-day'
+import { wakeHosts } from './src/lib/wake'
 
 const isDev = process.env.NODE_ENV === 'development'
-
-// Hosts the case studies may wake with a fail-silent ping (Phase 4 adds the rest as they are verified).
-const wakeHosts = ['https://marketlab-app.onrender.com']
 
 const csp = [
   "default-src 'self'",
@@ -33,6 +31,9 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // CI also builds the site as Vercel production does (VERCEL_ENV=production, drafts left out) into its own
+  // folder, so the production-mode e2e tests and the normal build can sit side by side.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Read once at build: the footer's "Last updated" is never typed by hand (src/lib/content.ts).
   env: { SITE_SOURCE_DAY: buildSourceDay() },
   cacheComponents: true,

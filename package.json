@@ -8,10 +8,10 @@
     "pnpm": ">=12.23.0"
   },
   "scripts": {
-    "content": "velite build --clean",
+    "content": "velite build --clean --strict",
     "dev": "pnpm content && next dev",
     "dev:content": "velite dev",
-    "build": "pnpm content && next build",
+    "build": "pnpm content && next build && node scripts/check-published.mjs",
     "start": "next start",
     "typecheck": "pnpm content && next typegen && tsc --noEmit",
     "lint": "eslint .",

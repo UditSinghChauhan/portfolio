@@ -183,21 +183,28 @@
 }
 
 /*
- * Work index preview (desktop): pure CSS, no JavaScript. Hovering or focusing row N shows preview N; with
- * nothing hovered, the first preview shows. Rules exist for six rows; a unit test keeps the featured list
- * within that.
+ * Work index preview (desktop): pure CSS, no JavaScript. Hovering or focusing row N (or a link inside it,
+ * for a draft's Code and Live demo links) shows preview N; with nothing hovered, the first preview shows.
+ * Rules exist for six rows; a unit test keeps the featured list within that.
  */
 .work-index [data-preview] {
   opacity: 0;
   transition: opacity var(--duration-ui) var(--ease-out);
 }
-.work-index:not(:has([data-row]:hover, [data-row]:focus-visible)) [data-preview='0'],
-.work-index:has([data-row='0']:hover, [data-row='0']:focus-visible) [data-preview='0'],
-.work-index:has([data-row='1']:hover, [data-row='1']:focus-visible) [data-preview='1'],
-.work-index:has([data-row='2']:hover, [data-row='2']:focus-visible) [data-preview='2'],
-.work-index:has([data-row='3']:hover, [data-row='3']:focus-visible) [data-preview='3'],
-.work-index:has([data-row='4']:hover, [data-row='4']:focus-visible) [data-preview='4'],
-.work-index:has([data-row='5']:hover, [data-row='5']:focus-visible) [data-preview='5'] {
+.work-index:not(:has([data-row]:hover, [data-row]:focus-visible, [data-row] :focus-visible))
+  [data-preview='0'],
+.work-index:has([data-row='0']:hover, [data-row='0']:focus-visible, [data-row='0'] :focus-visible)
+  [data-preview='0'],
+.work-index:has([data-row='1']:hover, [data-row='1']:focus-visible, [data-row='1'] :focus-visible)
+  [data-preview='1'],
+.work-index:has([data-row='2']:hover, [data-row='2']:focus-visible, [data-row='2'] :focus-visible)
+  [data-preview='2'],
+.work-index:has([data-row='3']:hover, [data-row='3']:focus-visible, [data-row='3'] :focus-visible)
+  [data-preview='3'],
+.work-index:has([data-row='4']:hover, [data-row='4']:focus-visible, [data-row='4'] :focus-visible)
+  [data-preview='4'],
+.work-index:has([data-row='5']:hover, [data-row='5']:focus-visible, [data-row='5'] :focus-visible)
+  [data-preview='5'] {
   opacity: 1;
 }
 

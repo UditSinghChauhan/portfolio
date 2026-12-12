@@ -40,6 +40,13 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
       - run: pnpm build
+      # The site as Vercel production builds it: drafts left out, and the TODO(content) guard enforced.
+      # Its own folder, so the normal build above stays the one tested, link-checked and measured.
+      - name: Production-mode build (VERCEL_ENV=production)
+        run: pnpm build
+        env:
+          VERCEL_ENV: production
+          NEXT_DIST_DIR: .next-prod
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
       - name: Start the production server for link checking

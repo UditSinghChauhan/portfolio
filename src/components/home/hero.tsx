@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Picture } from '@/components/picture'
 import portrait from '@/assets/portrait/hero.png'
 import portraitSmall from '@/assets/portrait/hero-small.png'
-import { mergedPrCount, site } from '@/lib/content'
+import { mergedPrCount, site, workPathLive } from '@/lib/content'
 import { proofLine } from '@/lib/proof-line'
 import { CopyEmail } from '@/components/copy-email'
 
@@ -43,9 +43,10 @@ export function Hero() {
       <div data-hero-body className="col-span-2 row-start-2 md:col-span-8">
         <p className="mt-3 max-w-[24em] text-statement">{site.positioning}</p>
         <p className="mt-4 max-w-[36em] text-ink-2">
+          {/* A link into a case study that has no page in this build (a draft in production) stays text. */}
           {proofLine(merged).map((part, i) =>
-            typeof part === 'string' ? (
-              <Fragment key={i}>{part}</Fragment>
+            typeof part === 'string' || !workPathLive(part.href) ? (
+              <Fragment key={i}>{typeof part === 'string' ? part : part.text}</Fragment>
             ) : (
               <Link key={i} href={part.href} className="link-quiet">
                 {part.text}

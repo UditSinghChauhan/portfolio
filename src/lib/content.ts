@@ -7,12 +7,33 @@ export type OssEntry = (typeof oss.entries)[number]
 
 const byOrder = (a: Project, b: Project) => a.order - b.order
 
+/**
+ * Drafts are built everywhere except Vercel production: local builds, CI and preview deployments show them,
+ * so a case study can be reviewed on its preview before its `draft: true` comes off.
+ */
+export function draftsShown(vercelEnv: string | undefined = process.env.VERCEL_ENV): boolean {
+  return vercelEnv !== 'production'
+}
+
+/** Whether a project has its own page in this build. Listings still name a draft, unlinked. */
+export const hasPage = (p: Pick<Project, 'draft'>, shown = draftsShown()): boolean =>
+  shown || !p.draft
+
 export const featuredProjects = projects.filter((p) => p.tier === 'featured').sort(byOrder)
 export const moreProjects = projects.filter((p) => p.tier === 'more').sort(byOrder)
 export const allProjects = [...featuredProjects, ...moreProjects]
+/** Projects with a page in this build: the sitemap, the listings' links and getProject. */
+export const pagedProjects = allProjects.filter((p) => hasPage(p))
 
+/** The project for a page, or undefined when it has none in this build (unknown, or a draft in production). */
 export function getProject(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug)
+  return pagedProjects.find((p) => p.slug === slug)
+}
+
+/** "/work/scout#results" -> whether that page exists in this build; other paths always do. */
+export function workPathLive(href: string): boolean {
+  const slug = /^\/work\/([^/#?]+)/.exec(href)?.[1]
+  return slug === undefined || pagedProjects.some((p) => p.slug === slug)
 }
 
 export const ossEntries = oss.entries

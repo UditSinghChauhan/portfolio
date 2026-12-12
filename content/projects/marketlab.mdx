@@ -6,13 +6,246 @@ order: 1
 stack: [TypeScript, Fastify, PostgreSQL]
 repo: https://github.com/UditSinghChauhan/MarketLab
 demo: https://marketlab-app.onrender.com
+demoNote: The live demo sleeps when idle, so the first visit can take about a minute.
+wake: https://marketlab-app.onrender.com/api/health
+links:
+  - label: Verified replay
+    href: https://marketlab-app.onrender.com/replay
+tldr:
+  what: A matching engine with price-time priority, a Postgres command log written before every order is applied, and a trading terminal that traces each order down to the microsecond.
+  hard: Keeping one writer for that log while the host deploys by running two copies at once. The first design let one open browser tab block every deploy; the fix is a handover the old copy agrees to.
+  check: The replay page downloads the session's log, re-runs the same engine in your browser, and compares state hashes with the server after every entry.
 draft: true
 ---
 
-TODO(content): case study (Phase 4).
+## Context
 
-<h2 id="durable-by-replay" className="mt-12 text-statement font-semibold">
-  Durable by replay
-</h2>
+MarketLab started as a legacy trading demo: three JavaScript apps on MongoDB, where every order filled at the simulated price and limit orders were checked on a four-second timer. There was no order book and no counterparty. I rebuilt it in place between 6 and 30 November 2026, in pull requests #1 to #39, retiring the old apps one at a time.<Note n={1} lead="A rewrite in steps." source="ADR 0001" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0001-typescript-workspaces-and-strangler-migration.md">One big rewrite would have left the app broken for weeks and produced a change nobody could review. Every merge left a working app.</Note>
 
-TODO(content): the command log, exact replay and hashed snapshots, with ADR 0004 and the replay page (Phase 4). The home page's proof line links here.
+TODO(content): where the legacy app came from, and why you chose to rebuild it rather than start a new project.
+
+## Problem
+
+The engine keeps the market in memory, and the server restarts often: Render's free plan stops it after about 15 quiet minutes, and the next visitor starts it again. Nobody may lose an order or a balance when that happens. Storing every event the engine produces would mean tens of millions of rows a day, for a demo.<Note n={2} lead="Where the rows come from." source="ADR 0004" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0004-command-log.md">The simulated market generates around 25 bot commands per tick across four symbols, and each order can cause several events.</Note>
+
+## Constraints
+
+- **Free plans.** Neon's free plan gives 100 compute-hours a month, and a database that never idles would use about 186. The engine releases the database whenever nobody is watching.<Note n={3} lead="Health checks don't count." source="ADR 0007" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0007-idle-aware-persistence.md">`/api/health` never touches the database, so the platform's checks cannot keep it awake. What a crash while idle can lose is simulated price movement that nobody saw.</Note>
+- **One writer.** The engine is single-threaded and deterministic: one command at a time, no locks, no clock and no randomness inside ([ADR 0003](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0003-matching-engine.md)).
+- **Exact money.** Balances are integer paise; floats cannot represent ₹0.10 exactly, and conservation must be exact ([ADR 0002](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0002-integer-money.md)).
+- **No trust required.** A visitor should be able to check the central claim, that the market is a function of its log, without reading the code ([ADR 0005](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0005-verified-replay.md)).
+
+## Architecture
+
+One Node process runs the HTTP API, the engine host and the event stream; Neon Postgres holds the command log. An order is validated against the same zod schema the web app uses, queued behind earlier commands, appended to the log, and only then matched in memory. Read models fold the engine's events into candles, the trade tape and per-order traces, and the stream pushes them to every open screen.
+
+<Figure
+  label="Diagram: an order's path through MarketLab"
+  scroll
+  caption={
+    <>
+      An order's path: append first, then apply. Redrawn from the repository's{' '}
+      <a
+        className="link-quiet"
+        href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/architecture/01-system-architecture.svg"
+      >
+        system architecture diagram
+      </a>
+      .
+    </>
+  }
+>
+  <MarketLabArchitecture />
+</Figure>
+
+## Key decisions
+
+### Durable by replay
+
+Every command a visitor sends is appended to a Postgres log before the engine applies it. If the append fails, the command is not applied: the visitor gets a 503 and the process restarts. On restart the server replays the log and arrives at exactly the same state, because the engine's state is a pure function of the session's seed and its ordered inputs.<Note n={4} lead="Log commands, not state." source="ADR 0004" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0004-command-log.md">Bot orders are never stored: replaying the same ticks with the same seed regenerates them. A busy session is thousands of rows, not millions.</Note>
+
+A Postgres advisory lock makes one process the only writer, and the gap-free `(session_id, seq)` primary key refuses a duplicate or out-of-order write even if that ever failed. Replaying a full day of ticks took close to a minute, so while the market is in use the server also stores a hashed snapshot every ten minutes, and a restart replays only what came after it.<Note n={5} lead="The log stays the source of truth." source="ADR 0006" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0006-startup-budget-and-snapshots.md">A snapshot is a shortcut that may be thrown away. It is used only if it passes four checks; otherwise the server warns and replays the whole log.</Note> Each log entry also records the state hash before it was applied, so a mismatch names the entry where two copies diverged. The decision is [ADR 0004](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0004-command-log.md), and you can watch it hold on the [replay page](https://marketlab-app.onrender.com/replay).
+
+<Figure
+  label="Diagram: how a MarketLab server starts"
+  scroll
+  caption={
+    <>
+      Every start restores, then proves it. Redrawn from the repository's{' '}
+      <a
+        className="link-quiet"
+        href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/architecture/04-durability-and-recovery.svg"
+      >
+        durability and recovery diagram
+      </a>
+      .
+    </>
+  }
+>
+  <MarketLabStartup />
+</Figure>
+
+### Checkable in your browser
+
+Because the inputs are public and the engine is pure, anyone can test the claim. The [replay page](https://marketlab-app.onrender.com/replay) downloads the session's seed and log, re-runs the same engine code in a Web Worker, and compares its state hash with the server's after every log entry. Then it scrubs through the session.<Note n={6} lead="What it does not show." source="ADR 0005" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0005-verified-replay.md">That the log is complete. A server could leave an order out and the replay would still match. The hash is a 64-bit checksum: it catches divergence, not forgery.</Note>
+
+<ReplayScreenshot />
+
+### At most once per order id
+
+If the connection drops after Postgres committed an order but before its reply arrived, the server cannot tell whether the order was logged. It answers 503 and restarts, and the replay applies the order. A retry would then place it twice, so every order from the web app carries a client order id, and a retry with a known id is answered with the first order's outcome instead.<Note n={7} lead="Not exactly-once." source="PR #27" href="https://github.com/UditSinghChauhan/MarketLab/pull/27">An order that never reached the log is not placed until it is resent, and an id older than the account's last 500 is forgotten. The guarantee is at most once per id.</Note>
+
+I proved the failure before fixing it. A small proxy in the test suite forwards an order's insert to a real Postgres and drops the reply, so the commit is durable and the server never learns it. The test showed the duplicate a retry created; the next pull request made the retry safe.<Note n={8} lead="Tests that fail when the code is wrong." source="PR #26" href="https://github.com/UditSinghChauhan/MarketLab/pull/26">The new tests were checked by breaking the code they guard: removing the fatal handler, the snapshot's sequence check or the writer lock each made one of them fail.</Note>
+
+## The hard part
+
+### One writer, two copies
+
+Render deploys by starting the new instance while the old one still serves, and only one process may write the log. My first design made the new instance wait until the old one went idle: five minutes with no open stream and no order. In production, the deploys of #30 to #33 all failed after about 14 minutes 50 seconds.
+
+The cause was in my own code. The landing page opens an event stream as soon as the exchange is ready, and nothing closes it while the tab stays open, even in the background. An open stream kept the old instance active, so it never released the lock, and the new one gave up at its 14-minute limit. One open tab blocked every deploy. I reproduced that in a test before changing anything.<Note n={9} lead="Taking the lock away was worse." source="ADR 0009" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0009-deploys-with-a-single-writer.md">Killing the old instance's connection made Render restart it in the same place, and it took the lock again. Anything that can terminate another connection can also break the single-writer guarantee.</Note>
+
+The fix is a handover the old instance agrees to. The new instance asks over Postgres `NOTIFY`. The old one refuses new orders at once with a 503 and a `Retry-After`, finishes what is queued, logs its pending ticks, stores a final snapshot, ends its streams and releases the lock. The new instance restores that snapshot, replays nothing and turns healthy. At no moment do two processes write.<Note n={10} lead="A notification, not a request row." source="PR #34" href="https://github.com/UditSinghChauhan/MarketLab/pull/34">A notification cannot outlive the instance that sent it, and the waiting instance still writes nothing before it holds the lock.</Note>
+
+The live instance was still running the old build, which could not hear the request, so I moved production to a second service and let the old one shut down normally. The next deploy found the service asleep and needed no handover. The first real one came with the deploy of #36, while a page was open:
+
+<DataTable timeColumn>
+  <caption>The first production handover, 29 November 2026 (times in IST)</caption>
+  <thead>
+    <tr>
+      <th scope="col">Time</th>
+      <th scope="col">Instance</th>
+      <th scope="col">Event</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>23:34:42.745</td>
+      <td>Old</td>
+      <td>Starts the handover</td>
+    </tr>
+    <tr>
+      <td>23:34:42.792</td>
+      <td>New</td>
+      <td>Takes the lock after 47 ms</td>
+    </tr>
+    <tr>
+      <td>23:34:42.839</td>
+      <td>Old</td>
+      <td>Done, 94 ms after starting, at log entry 919</td>
+    </tr>
+    <tr>
+      <td>23:34:43.140</td>
+      <td>New</td>
+      <td>Replay verified: no entries to replay, same hash</td>
+    </tr>
+    <tr>
+      <td>23:34:45.536</td>
+      <td>New</td>
+      <td>Engine ready</td>
+    </tr>
+    <tr>
+      <td>About 23:34:48.6</td>
+      <td>Render</td>
+      <td>Switches traffic to the new instance</td>
+    </tr>
+  </tbody>
+</DataTable>
+
+API requests were refused for about six seconds, from the start of the handover to Render's switch; pages stayed up, and the open tab's stream reconnected without an error page.<Note n={11} lead="The cost, stated plainly." source="ADR 0009" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0009-deploys-with-a-single-writer.md">A deploy now pauses trading briefly instead of waiting for the site to go quiet. Orders in that window get a clear 503, and the web app retries once with the same client order id.</Note> The hardening that followed ([PR #36](https://github.com/UditSinghChauhan/MarketLab/pull/36)) wrote a failing test before each change, and on the way it found an older bug: an instance that woke to find a newer writer stood down but kept the lock, so the next deploy would have waited out the full limit.
+
+TODO(content): the personal side of this part: what it was like to watch four deploys fail in production, and what you would do differently.
+
+## Results
+
+Only figures recorded in the repository, each with its source.
+
+<DataTable>
+  <caption>What was measured</caption>
+  <thead>
+    <tr>
+      <th scope="col">Measured</th>
+      <th scope="col">Result</th>
+      <th scope="col">Source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Restart of a 24-hour session from a snapshot</td>
+      <td>0.5 s, against 46–55 s replaying the whole log</td>
+      <td>
+        <a
+          className="link-quiet"
+          href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0006-startup-budget-and-snapshots.md"
+        >
+          ADR 0006
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>Browser check of one hour of ticks (about 1.17 million engine commands)</td>
+      <td>1.2–1.5 s in headless Chromium</td>
+      <td>
+        <a
+          className="link-quiet"
+          href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0005-verified-replay.md"
+        >
+          ADR 0005
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>Matching alone, bot order flow on one core</td>
+      <td>About 700,000 per second</td>
+      <td>
+        <a
+          className="link-quiet"
+          href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/packages/engine/bench.js"
+        >
+          bench.js
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>Log append per user command, local Postgres</td>
+      <td>p50 6 ms, so about 150 user commands per second for the whole exchange</td>
+      <td>
+        <a
+          className="link-quiet"
+          href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0008-scaling-beyond-one-server.md"
+        >
+          ADR 0008
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>Orders refused during a local handover, after the hardening</td>
+      <td>163–165 ms, three runs</td>
+      <td>
+        <a className="link-quiet" href="https://github.com/UditSinghChauhan/MarketLab/pull/36">
+          PR #36
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>Orders refused during the first production handover</td>
+      <td>About 6 s, pages up throughout</td>
+      <td>
+        <a
+          className="link-quiet"
+          href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0009-deploys-with-a-single-writer.md"
+        >
+          ADR 0009
+        </a>
+      </td>
+    </tr>
+  </tbody>
+</DataTable>
+
+The engine is not the limit; the log append is. Matching takes microseconds and the durable write takes milliseconds, which is why scaling starts with the write.<Note n={12} lead="Re-run while writing this." source="bench.js at a72c3ea" href="https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/packages/engine/bench.js">On 10 December 2026 the benchmark gave 710,226 to 870,276 commands per second over three runs, on an Intel i5-1240P under Node 26, with no invariant broken.</Note>
+
+## Next
+
+- **Scale past one server.** Designed, not built: group commit first, then one engine and one writer per symbol, with cash moved between them by logged transfers ([ADR 0008](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0008-scaling-beyond-one-server.md)).
+- **A safe resend after a reload.** The client order id lives only in the open order form; keeping it in browser storage is a separate decision, not yet taken ([ADR 0004](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0004-command-log.md)).
+- **The extra instance after a failed deploy.** Seen four times and not understood yet. The instance names now in the logs will answer it at the next real failure, so no guard is added before then ([ADR 0009](https://github.com/UditSinghChauhan/MarketLab/blob/a72c3ea/docs/adr/0009-deploys-with-a-single-writer.md)).

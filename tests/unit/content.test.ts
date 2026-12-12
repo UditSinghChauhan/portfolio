@@ -80,9 +80,19 @@ describe('oss ledger', () => {
     expect(advisories.length).toBeGreaterThan(0)
     for (const a of advisories) {
       expect(a.status).toBe('published')
-      // The credit carries a no-break space after the count (src/lib/typography.ts).
-      expect(a.credit?.replaceAll(' ', ' ')).toMatch(/^one of \d+ credited reporters$/)
+      // Running prose: a count under ten is a word, so the Twenty advisory reads "one of three" (DESIGN.md).
+      expect(a.credit).toMatch(
+        /^one of (?:two|three|four|five|six|seven|eight|nine|[1-9]\d+) credited reporters$/,
+      )
     }
+    expect(advisories.find((a) => a.ghsa === 'GHSA-9pfj-h2fx-29hg')?.credit).toBe(
+      'one of three credited reporters',
+    )
+  })
+
+  it('groups thousands in titles taken from GitHub as written ("1000 saved")', () => {
+    const issue = ossEntries.find((e) => e.id === 'twenty-issue-28329')
+    expect(issue?.title).toContain('(e.g. 1,000 saved as 100)')
   })
 
   it('never lists an issue that one of the owner’s own PRs closed (no double counting)', () => {

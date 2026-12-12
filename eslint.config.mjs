@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     // Generated or third-party output
     '.velite/**',
+    '.next-prod/**',
     'playwright-report/**',
     'test-results/**',
     '.lighthouseci/**',
