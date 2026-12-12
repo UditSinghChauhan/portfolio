@@ -52,6 +52,25 @@ test('a draft row has no arrow and no case-study link, and shows its code and li
     }
   }
   expect(checked, 'draft rows checked').toBeGreaterThan(0)
+
+  // DevAgent (More work) has no demo, so its row is just the summary, the status line and "Code".
+  await page.goto('/work')
+  const devagent = page.locator('[data-project="devagent"]')
+  await expect(devagent).not.toContainText('→')
+  await expect(devagent.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/UditSinghChauhan/devagent',
+  )
+  await expect(devagent.getByRole('link', { name: 'Live demo', exact: true })).toHaveCount(0)
+  await expect(devagent).toContainText('Research, in progress')
+
+  // The /work lead promises every project links to its code: each draft row on /work has "Code".
+  for (const p of drafts) {
+    await expect(
+      page.locator(`[data-project="${p.slug}"]`).getByRole('link', { name: 'Code', exact: true }),
+      p.slug,
+    ).toHaveCount(1)
+  }
 })
 
 test('a draft case study is a 404, and nothing links to it or lists it in the sitemap', async ({

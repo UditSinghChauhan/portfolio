@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -52,6 +52,16 @@ describe('listing rows', () => {
         'GitHub issues that accepts a fix only when a test reproducing the bug goes from failing to passing.',
     )
     expect(p.draft).toBe(true)
+    expect(p.repo).toBe('https://github.com/UditSinghChauhan/devagent')
+    expect(p.role).toBe('Built the research harness, ran the study and presented the paper.')
+  })
+
+  it('leave no TODO(content) in the DevAgent and Nexus content files', () => {
+    for (const slug of ['devagent', 'nexus']) {
+      expect(readFileSync(`content/projects/${slug}.mdx`, 'utf8'), slug).not.toContain(
+        'TODO(content)',
+      )
+    }
   })
 
   it('never carry a middle dot in a summary or status line', () => {

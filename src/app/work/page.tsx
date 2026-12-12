@@ -6,7 +6,8 @@ import { featuredProjects, hasPage, moreProjects, type Project } from '@/lib/con
 
 export const metadata: Metadata = {
   title: 'Work',
-  description: 'Selected projects, each with a case study.',
+  description:
+    "Selected projects. Each links to its code, and to a full case study once it's published.",
   alternates: { canonical: '/work' },
 }
 
@@ -43,7 +44,10 @@ function ProjectList({ items, label }: { items: Project[]; label: string }) {
 export default function WorkPage() {
   return (
     <>
-      <PageHeading title="Work" lead="Selected projects, each with a case study." />
+      <PageHeading
+        title="Work"
+        lead="Selected projects. Each links to its code, and to a full case study once it's published."
+      />
       <ProjectList items={featuredProjects} label="Selected work" />
       <h2 className="mt-16 mb-6 text-statement font-semibold">More work</h2>
       <ProjectList items={moreProjects} label="More work" />
